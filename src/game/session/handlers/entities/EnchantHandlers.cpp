@@ -216,6 +216,18 @@ void EnchantHandlers::HandleSocket(WorldSession& session, WorldPacket& recv_data
         GemProps[i] = (Gems[i]) ? sGemPropertiesStore.LookupEntry(Gems[i]->GetProto()->GemProperties) : NULL;
     }
 
+    // a gem of a profession is set only by one who has the skill at its rank
+    for (int i = 0; i < MAX_GEM_SOCKETS; ++i)
+    {
+        ItemPrototype const* gemProto = GemProps[i] ? Gems[i]->GetProto() : NULL;
+        if (gemProto && gemProto->RequiredSkill &&
+            session.GetPlayer()->GetSkillValue(gemProto->RequiredSkill) < gemProto->RequiredSkillRank)
+        {
+            session.GetPlayer()->SendEquipError(EQUIP_ERR_CANT_EQUIP_SKILL, Gems[i], NULL);
+            return;
+        }
+    }
+
     for (int i = 0; i < MAX_GEM_SOCKETS; ++i)               // check for hack maybe
     {
         if (!GemProps[i])

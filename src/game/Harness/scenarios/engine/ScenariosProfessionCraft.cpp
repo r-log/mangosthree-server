@@ -474,6 +474,37 @@ namespace Harness
                               "gems " + Num(one) + "," + Num(two) + ", bonus " + Num(bonus)));
             }
         };
+
+        /// 4446: a jeweler's own gem (Jewelcrafting 350) is set only by one with the skill; anyone else keeps the gem.
+        class ProfessionGem : public GemScenario
+        {
+        public:
+            ProfessionGem() : GemScenario("craft-profession-gem", 4446) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* gloves = p ? Give(*p, 21847) : NULL;
+                Item* eye = p ? Give(*p, 42142) : NULL;
+                if (!gloves || !eye)
+                {
+                    Done(p, "refused=INVALID(spawn or store failed)");
+                    return;
+                }
+                Socket(*p, gloves, eye, NULL);
+                const bool refused = !gloves->GetEnchantmentId(SOCK_ENCHANTMENT_SLOT) && Held(*p, 42142) == 1;
+                const std::string seen = "enchantment " + Num(gloves->GetEnchantmentId(SOCK_ENCHANTMENT_SLOT)) +
+                                         ", gems held " + Num(Held(*p, 42142));
+                p->SetSkill(SKILL_JEWELCRAFTING, 350, 450);
+                if (Item* held = p->GetInventoryMgr().GetItemByEntry(42142))
+                {
+                    Socket(*p, gloves, held, NULL);
+                }
+                const uint32 set = gloves->GetEnchantmentId(SOCK_ENCHANTMENT_SLOT);
+                Done(p, Judge("refused", refused, seen) + " | " +
+                        Judge("jeweler", set == 3732 && !Held(*p, 42142), "enchantment " + Num(set)));
+            }
+        };
     }
 
     void RegisterProfessionCraftScenarios(Runner& r)
@@ -484,5 +515,6 @@ namespace Harness
         r.Register(new VellumEnchant());
         r.Register(new TradeWindowEnchant());
         r.Register(new SocketWithBonus());
+        r.Register(new ProfessionGem());
     }
 }
