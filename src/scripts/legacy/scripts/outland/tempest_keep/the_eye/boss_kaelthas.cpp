@@ -1125,6 +1125,12 @@ struct boss_grand_astromancer_capernian : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
+            // she lies still through her feigned death, whoever is next on her threat list
+            if (m_bFakeDeath)
+            {
+                return;
+            }
+
             if (m_creature->Combat().Attack(pWho, true))
             {
                 m_creature->Combat().AddThreat(pWho);

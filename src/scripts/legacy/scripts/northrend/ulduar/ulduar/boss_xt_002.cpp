@@ -141,6 +141,7 @@ struct boss_xt_002 : public CreatureScript
 
         void Reset() override
         {
+            SetCombatMovement(true);
             m_uiBerserkTimer = 10 * MINUTE * IN_MILLISECONDS;
 
             m_uiPhase = PHASE_NORMAL;
@@ -226,6 +227,7 @@ struct boss_xt_002 : public CreatureScript
             m_creature->SetStandState(UNIT_STAND_STATE_STAND);
             m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
 
+            SetCombatMovement(true);
             DoStartMovement(m_creature->getVictim());
 
             // reset timers as well
@@ -342,6 +344,7 @@ struct boss_xt_002 : public CreatureScript
                         m_uiPhase = PHASE_TRANSITION;
 
                         // stop all movement
+                        SetCombatMovement(false);
                         m_creature->GetMotionMaster()->MoveIdle();
                     }
 

@@ -87,6 +87,7 @@ struct boss_gruul : public CreatureScript
 
         void Reset() override
         {
+            SetCombatMovement(true);
             m_uiGrowthTimer = 30000;
             m_uiCaveInTimer = 27000;
             m_uiCaveInStaticTimer = 30000;
@@ -165,6 +166,7 @@ struct boss_gruul : public CreatureScript
                 if (m_bPerformingGroundSlam)
                 {
                     m_bPerformingGroundSlam = false;
+                    SetCombatMovement(true);
 
                     // and correct movement, if not already
                     if (m_creature->GetMotionMaster()->ActiveKind() != Motion::Kind::Chase)
@@ -282,6 +284,7 @@ struct boss_gruul : public CreatureScript
                     if (DoCastSpellIfCan(m_creature, SPELL_GROUND_SLAM) == CAST_OK)
                     {
                         DoScriptText(urand(0, 1) ? SAY_SLAM1 : SAY_SLAM2, m_creature);
+                        SetCombatMovement(false);
                         m_creature->GetMotionMaster()->Clear();
                         m_creature->GetMotionMaster()->MoveIdle();
 

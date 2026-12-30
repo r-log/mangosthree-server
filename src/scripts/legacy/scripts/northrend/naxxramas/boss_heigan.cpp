@@ -98,6 +98,7 @@ struct boss_heigan : public CreatureScript
 
         void Reset() override
         {
+            SetCombatMovement(true);
             m_uiPhase = PHASE_GROUND;
             m_uiTauntTimer = urand(20000, 60000);               // TODO, find information
             ResetPhase();
@@ -156,6 +157,7 @@ struct boss_heigan : public CreatureScript
                     if (DoCastSpellIfCan(m_creature, SPELL_TELEPORT) == CAST_OK)
                     {
                         DoScriptText(EMOTE_TELEPORT, m_creature);
+                        SetCombatMovement(false);
                         m_creature->GetMotionMaster()->MoveIdle();
 
                         m_uiPhase = PHASE_PLATFORM;
@@ -196,6 +198,7 @@ struct boss_heigan : public CreatureScript
                 {
                     m_creature->Casting().InterruptNonMeleeSpells(true);
                     DoScriptText(EMOTE_RETURN, m_creature);
+                    SetCombatMovement(true);
                     m_creature->GetMotionMaster()->MoveChase(m_creature->getVictim());
 
                     m_uiPhase = PHASE_GROUND;

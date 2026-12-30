@@ -30,6 +30,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Vehicle.h"
+#include "entities/motion/MotionMaster.h"
 #include "entities/object/UpdateData.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitCasting.h"
@@ -41,6 +42,7 @@
 #include "maps/grid/GridNotifiersImpl.h"
 #include "spells/pipeline/Spell.h"
 
+#include <cmath>
 #include <list>
 #include <memory>
 #include <string>
@@ -49,7 +51,8 @@
  * @file ScenariosCreatureBehaviour.cpp
  * @brief Creature mana, EventAI world rows, threat-list bottom and vehicle riders, orders 3230 to 3233;
  * a creature's mana regeneration in combat and at rest, orders 3740 and 3741; Flameseer's Staff and the world rows of
- * experience and money, orders 3742 and 74 (it has no player, so it runs before those that do).
+ * experience and money, orders 3742 and 74 (it has no player, so it runs before those that do); bosses that stand
+ * still for a phase, orders 3743 and 3744.
  */
 
 namespace Harness
@@ -163,6 +166,105 @@ namespace Harness
                             (ok ? " OK" : " BUG"));
                 });
             }
+        };
+
+        /**
+         * S3743 `creature-boss-tree-form`: High Botanist Freywinn (17975) takes his tree form after 30 seconds and channels
+         * in it for 45. S3744 `creature-boss-ground-slam`: Gruul (19044) slams the ground after 35 seconds and stands for
+         * ten until his Shatter. Each fights Wolf A; while he stands, Wolf B, out of his reach, goes to the top of his threat
+         * list. He must turn to B, stay where he is until the phase ends, and then run to B.
+         */
+        class CreatureBossHoldsGround : public Scenario
+        {
+        public:
+            /// The boss, B's yards from him, the moment B passes A on his list, the last one of his standing, and the end.
+            CreatureBossHoldsGround(char const* name, int order, uint32 entry, float yards, uint32 turnMs, uint32 standMs,
+                                    uint32 endMs)
+                : Scenario(name, order), m_entry(entry), m_yards(yards), m_turnMs(turnMs), m_standMs(standMs), m_endMs(endMs) {}
+
+            void Prepare() override
+            {
+                Creature* boss = Spawn(m_entry, X, Y, Ground(X, Y, Z), 0.0f);
+                m_boss = boss ? boss->GetObjectGuid() : ObjectGuid();
+                m_a = Wolf(X + 4.0f);
+                m_b = Wolf(X - m_yards);
+                if (!boss || m_a.IsEmpty() || m_b.IsEmpty())
+                {
+                    Verdict("ground=INVALID(spawn failed)");
+                    return;
+                }
+                At(500, [this]()
+                {
+                    if (Get(m_boss) && Get(m_a))
+                    {
+                        Get(m_boss)->AI()->AttackStart(Get(m_a));
+                    }
+                });
+                At(m_turnMs, [this]()
+                {
+                    Creature* boss = Get(m_boss);
+                    Creature* b = Get(m_b);
+                    if (boss && b)
+                    {
+                        m_stands = boss->GetMotionMaster()->ActiveKind() == Motion::Kind::Idle;
+                        m_from = boss->Where().DistanceTo(b->Where());
+                        m_ground = Geometry::Vector3(boss->Where().X(), boss->Where().Y(), boss->Where().Z());
+                        boss->Combat().AddThreat(b, 1000000.0f);
+                    }
+                });
+                At(m_standMs, [this]()
+                {
+                    Read(m_onB);
+                    m_strayed = Get(m_boss) ? Get(m_boss)->Where().CentreDistanceTo(m_ground) : -1.0f;
+                });
+                At(m_endMs, [this]()
+                {
+                    bool still = false;
+                    float const after = Read(still);
+                    bool const ok = m_stands && m_onB && still && m_from > 10.0f && std::fabs(m_strayed) < 0.5f && after < m_from - 10.0f;
+                    Verdict("ground=stands " + Num(m_stands) + ",turned " + Num(m_onB) + ",yards to B " + Num(uint32(m_from)) +
+                            ",strayed " + std::to_string(m_strayed) + ",yards after " + Num(uint32(after)) + (ok ? " OK" : " BUG"));
+                });
+            }
+
+        private:
+            ObjectGuid Wolf(float x)
+            {
+                Creature* wolf = Spawn(WOLF, x, Y, Ground(x, Y, Z), 0.0f);
+                if (!wolf)
+                {
+                    return ObjectGuid();
+                }
+                Silence(wolf);
+                wolf->GetMotionMaster()->Clear(false, true);     // no wandering
+                wolf->GetMotionMaster()->MoveIdle();
+                wolf->SetMaxHealth(100000000);
+                wolf->SetHealth(100000000);
+                return wolf->GetObjectGuid();
+            }
+
+            /// The boss's yards from B; `onB` when B is his victim.
+            float Read(bool& onB)
+            {
+                Creature* boss = Get(m_boss);
+                Creature* b = Get(m_b);
+                onB = boss && b && boss->getVictim() == b;
+                return boss && b ? boss->Where().DistanceTo(b->Where()) : -1.0f;
+            }
+
+            uint32 const m_entry;
+            float const m_yards;
+            uint32 const m_turnMs;
+            uint32 const m_standMs;
+            uint32 const m_endMs;
+            ObjectGuid m_boss;
+            ObjectGuid m_a;
+            ObjectGuid m_b;
+            bool m_stands = false;                  ///< told to stand still when B passes A
+            bool m_onB = false;
+            float m_from = 0.0f;
+            float m_strayed = -1.0f;                ///< his yards from where he took the form
+            Geometry::Vector3 m_ground;
         };
 
         /**
@@ -531,6 +633,8 @@ namespace Harness
     {
         r.Register(new CreatureManaCast());
         r.Register(new EventAiUnitRows());
+        r.Register(new CreatureBossHoldsGround("creature-boss-tree-form", 3743, 17975, 20.0f, 34000, 60000, 82000));
+        r.Register(new CreatureBossHoldsGround("creature-boss-ground-slam", 3744, 19044, 45.0f, 38000, 44500, 60000));
         r.Register(new BottomAggro());
         r.Register(new VehicleRiderSeen());
         r.Register(new CreatureManaRegen());

@@ -321,6 +321,35 @@ TEST(MotionArbiter_IdleOnNonEmptyIsMaskingCommand)
     CHECK_EQ(SelectedKind(m), K(Kind::Wander));
 }
 
+TEST(MotionArbiter_ChaseAfterAnIdleCommandRuns)
+{
+    Arbiter m;
+    m.InstallDefault(Kind::Idle);
+    m.Clear(false);                                                   // a pet back at its owner: Clear(false) + MoveIdle
+    m.Request(Req(Kind::Idle));
+    m.DrainEvents();
+    m.Request(Req(Kind::Chase));                                      // its next target
+    CHECK_EQ(SelectedKind(m), K(Kind::Chase));
+    CHECK(!m.Command(Layer::Scripted));
+    CHECK(HasFinished(m.DrainEvents(), Kind::Idle, 0, FinishReason::Superseded));
+    m.Request(Req(Kind::Idle));                                       // a boss that stands still for a while
+    CHECK_EQ(SelectedKind(m), K(Kind::Idle));
+    CHECK(m.Combat());
+    m.Request(Req(Kind::Chase));                                      // and goes on with the same chase
+    CHECK_EQ(SelectedKind(m), K(Kind::Chase));
+    CHECK_EQ(Size(m), 2);
+}
+
+TEST(MotionArbiter_ChaseUnderAPointWaits)
+{
+    Arbiter m;
+    m.InstallDefault(Kind::Idle);
+    m.Request(Req(Kind::Point, 5));
+    m.Request(Req(Kind::Chase));                                      // only a standing idle gives way to it
+    CHECK_EQ(SelectedKind(m), K(Kind::Point));
+    CHECK(m.Combat());
+}
+
 TEST(MotionArbiter_ClearProjections)
 {
     Arbiter m;

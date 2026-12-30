@@ -119,6 +119,7 @@ struct boss_noth : public CreatureScript
 
         void Reset() override
         {
+            SetCombatMovement(true);
             m_uiPhase = PHASE_GROUND;
             m_uiPhaseSub = PHASE_GROUND;
             m_uiPhaseTimer = 90000;
@@ -198,6 +199,7 @@ struct boss_noth : public CreatureScript
                         if (DoCastSpellIfCan(m_creature, SPELL_TELEPORT) == CAST_OK)
                         {
                             DoScriptText(EMOTE_TELEPORT, m_creature);
+                            SetCombatMovement(false);
                             m_creature->GetMotionMaster()->MoveIdle();
                             m_uiPhase = PHASE_BALCONY;
                             ++m_uiPhaseSub;
@@ -286,6 +288,7 @@ struct boss_noth : public CreatureScript
                     if (DoCastSpellIfCan(m_creature, SPELL_TELEPORT_RETURN) == CAST_OK)
                     {
                         DoScriptText(EMOTE_TELEPORT_RETURN, m_creature);
+                        SetCombatMovement(true);
                         m_creature->GetMotionMaster()->MoveChase(m_creature->getVictim());
                         switch (m_uiPhaseSub)
                         {

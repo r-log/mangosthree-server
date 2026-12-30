@@ -425,6 +425,12 @@ namespace Motion
         }
         else if (layer == Layer::Combat)
         {
+            // An idle command holds what ran before it. A chase asked for after it is newer, and goes on.
+            std::optional<Held>& scripted = m_commands[FIRST_COMMAND_LAYER];
+            if (scripted && scripted->kind == Kind::Idle)
+            {
+                Finish(scripted, FinishReason::Superseded);
+            }
             if (m_combat)
             {
                 m_combat->id = held.id;   // D6: a chase on a chasing unit updates it

@@ -513,6 +513,12 @@ struct npc_rethhedron : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
+            // the fight is over: he stands at the portal and says his last lines
+            if (m_bEventFinished)
+            {
+                return;
+            }
+
             if (m_creature->Combat().Attack(pWho, true))
             {
                 m_creature->Combat().AddThreat(pWho);

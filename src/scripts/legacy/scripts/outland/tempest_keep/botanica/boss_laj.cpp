@@ -74,6 +74,7 @@ struct boss_laj : public CreatureScript
 
         void Reset() override
         {
+            SetCombatMovement(true);
             m_creature->SetDisplayId(MODEL_ID_DEFAULT);
             m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_SHADOW, true);
             m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_ARCANE, false);
@@ -181,6 +182,7 @@ struct boss_laj : public CreatureScript
                     // Summon adds and restart chasing the victim
                     DoSummons();
                     DoScriptText(EMOTE_SUMMON, m_creature);
+                    SetCombatMovement(true);
 
                     if (m_creature->getVictim())
                     {
@@ -210,6 +212,7 @@ struct boss_laj : public CreatureScript
             {
                 if (DoCastSpellIfCan(m_creature, SPELL_TELEPORT_SELF) == CAST_OK)
                 {
+                    SetCombatMovement(false);
                     m_creature->GetMotionMaster()->MoveIdle();
                     m_uiTeleportTimer = urand(25000, 33000);
                     m_uiSummonTimer = 4000;

@@ -9847,6 +9847,7 @@ legacy/scripts/northrend/naxxramas/boss_heigan.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp call getVictim
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp free DoMeleeAttackIfReady
+legacy/scripts/northrend/naxxramas/boss_heigan.cpp free SetCombatMovement
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp free urand
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp include game/entities/unit/UnitCasting.h
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp override JustDied
@@ -9968,6 +9969,7 @@ legacy/scripts/northrend/naxxramas/boss_noth.cpp call SetInCombatWithZone
 legacy/scripts/northrend/naxxramas/boss_noth.cpp call getVictim
 legacy/scripts/northrend/naxxramas/boss_noth.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_noth.cpp free DoMeleeAttackIfReady
+legacy/scripts/northrend/naxxramas/boss_noth.cpp free SetCombatMovement
 legacy/scripts/northrend/naxxramas/boss_noth.cpp free urand
 legacy/scripts/northrend/naxxramas/boss_noth.cpp override JustDied
 legacy/scripts/northrend/naxxramas/boss_noth.cpp override JustReachedHome
@@ -11929,6 +11931,7 @@ legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free InReach
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free ObjectGuid
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free SendAIEvent
+legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free SetCombatMovement
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free roll_chance_i
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free script_error_log
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free urand
@@ -14030,6 +14033,7 @@ legacy/scripts/outland/gruuls_lair/boss_gruul.cpp call SetData
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp call getVictim
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp free DoCastSpellIfCan
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp free DoMeleeAttackIfReady
+legacy/scripts/outland/gruuls_lair/boss_gruul.cpp free SetCombatMovement
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp free urand
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp override JustDied
@@ -15181,6 +15185,7 @@ legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp cal
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp call getVictim
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp free DoMeleeAttackIfReady
+legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp free SetCombatMovement
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp free urand
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp include game/entities/unit/UnitCasting.h
@@ -15204,6 +15209,7 @@ legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp call SetDisplayId
 legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp call getVictim
 legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp free DoMeleeAttackIfReady
+legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp free SetCombatMovement
 legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp free urand
 legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/outland/tempest_keep/botanica/boss_laj.cpp override JustSummoned

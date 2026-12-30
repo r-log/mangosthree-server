@@ -859,7 +859,7 @@ void MotionMaster::MovementExpired(bool reset)
 }
 
 /**
- * @brief Moves the unit to idle state.
+ * @brief Stands the unit still over whatever it does, a chase included, until a Clear, a later command or a new MoveChase.
  */
 void MotionMaster::MoveIdle()
 {
