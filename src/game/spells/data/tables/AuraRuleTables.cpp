@@ -61,6 +61,8 @@ namespace
     constexpr uint32 NEVER_SAVED[] =
     {
         57894,  // Lesser Proportion: the hunter's glyph gives it to his pet at every call
+        73841,  // Hunting: the rider of the wolf in Durotar's fable, put on by the wolf and gone with it
+        73919,  // the same ride's sight of the kodos, which hides the rider too
         81098,  // Tree of Life: the button swap
         84745,  // Bandit's Guile: the three insight buffs, which the talent's unsaved state would leave behind
         84746,

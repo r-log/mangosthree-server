@@ -171,7 +171,8 @@ namespace Spells
 
     /// Whether a holder of `spellId` is never saved with its player, though it is not passive and has no duration:
     /// Tree of Life's button swap (81098), Bandit's Guile's insight buffs (84745 to 84747), the light on Focus Fire's
-    /// button (88843) and Nature's Bounty's buff (96206), which the game puts on again when their reason is there.
+    /// button (88843) and Nature's Bounty's buff (96206), which the game puts on again when their reason is there;
+    /// and the two the fable's wolf puts on its rider (73841, 73919), which a logout must not keep.
     bool HolderIsNeverSaved(uint32 spellId);
 
     /// Whether another unit's holder of `spellId` goes with AURA_REMOVE_BY_LEAVING_MAP when its caster or its holder
