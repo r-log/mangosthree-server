@@ -210,19 +210,19 @@ Creature* WorldObject::SummonCreature(uint32 id, float x, float y, float z, floa
  * @param y The summon y coordinate.
  * @param z The summon z coordinate.
  * @param angle The summon orientation.
- * @param despwtime The despawn time in milliseconds.
+ * @param despwtime The despawn time in milliseconds, kept in whole seconds rounded up; 0 keeps the object until
+ *                  its grid unloads.
  * @return The summoned game object, or null on failure.
  */
 GameObject* WorldObject::SummonGameObject(uint32 id, float x, float y, float z, float angle, uint32 despwtime)
 {
-    GameObject* pGameObj = new GameObject;
-
-    Map *map = FindMap();
-
+    Map* map = FindMap();
     if (!map)
     {
         return NULL;
     }
+
+    GameObject* pGameObj = new GameObject;
 
     if (!pGameObj->Create(map->GenerateLocalLowGuid(HIGHGUID_GAMEOBJECT), id, map, GetPhaseMask(), x, y, z, angle))
     {
@@ -230,7 +230,13 @@ GameObject* WorldObject::SummonGameObject(uint32 id, float x, float y, float z, 
         return NULL;
     }
 
-    pGameObj->SetRespawnTime(despwtime/IN_MILLISECONDS);
+    // a time under a second still ends the object: 0 alone means none
+    pGameObj->SetRespawnTime(despwtime / IN_MILLISECONDS + (despwtime % IN_MILLISECONDS ? 1 : 0));
+    if (despwtime)
+    {
+        // the timer ends the object's life; it is no wait for a respawn, during which players cannot see it
+        pGameObj->SetSpawnedByDefault(false);
+    }
 
     map->Add(pGameObj);
     pGameObj->AIM_Initialize();

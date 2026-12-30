@@ -41,6 +41,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 
 // Faults of the world around the players: graveyards, mounts, spawned objects, fishing, pets, active objects and
 // summoned objects. Each verdict names what it read.
@@ -346,6 +347,45 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// A player summons a mailbox for 5000 ms and one for 500 ms: `seen=OK|BUG`, OK when the first is spawned at
+        /// once; `gone=OK|BUG` and `short=OK|BUG`, OK when the map no longer holds them 7 s later.
+        class SummonedObjectLastsItsDespawnTime : public Scenario
+        {
+        public:
+            SummonedObjectLastsItsDespawnTime() : Scenario("summoned-object-lasts-its-despawn-time", 4146) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                uint32 const MAILBOX = 32349;
+                Player* p = SpawnPlayer(HOME_X, HOME_Y, Ground(HOME_X, HOME_Y, HOME_Z), 0.0f);
+                if (!p) { Verdict("seen=INVALID(spawn failed)"); return; }
+                ObjectGuid const summoner = p->GetObjectGuid();
+                auto made = std::make_shared<std::pair<ObjectGuid, ObjectGuid> >();
+                auto read = std::make_shared<std::string>();
+
+                At(500, [this, summoner, made, read, MAILBOX]()
+                {
+                    Player* p = GetMap()->GetPlayer(summoner); if (!p) { return; }
+                    float const x = p->Where().X(), y = p->Where().Y(), z = p->Where().Z();
+                    GameObject* timed = p->SummonGameObject(MAILBOX, x, y, z, 0.0f, 5000);
+                    GameObject* brief = p->SummonGameObject(MAILBOX, x, y, z, 0.0f, 500);
+                    if (!timed || !brief) { Verdict("seen=INVALID(not summoned)"); return; }
+                    *made = { timed->GetObjectGuid(), brief->GetObjectGuid() };
+                    *read = timed->isSpawned() ? "seen=OK" : "seen=BUG";
+                });
+                At(7500, [this, made, read]()
+                {
+                    *read += GetMap()->GetGameObject(made->first) ? ",gone=BUG" : ",gone=OK";
+                    *read += GetMap()->GetGameObject(made->second) ? ",short=BUG" : ",short=OK";
+                    Verdict(*read);
+                });
+            }
+        };
+    }
+
     void RegisterWorldFaultsScenarios(Runner& r)
     {
         r.Register(new GraveyardInNestedZone());
@@ -354,5 +394,6 @@ namespace Harness
         r.Register(new FishingFromAboveTheWater());
         r.Register(new CreaturePetFreedWithItsGrid());
         r.Register(new ActiveObjectLeavesNoLockOrCount());
+        r.Register(new SummonedObjectLastsItsDespawnTime());
     }
 }

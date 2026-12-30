@@ -924,9 +924,7 @@ enum
 
     GO_CLEANSED_NIGHT_DRAGON = 164881,
     GO_CLEANSED_WINDBLOSSOM = 164884,
-    GO_CLEANSED_WHIPPER_ROOT = 164883,
-
-    PLANT_SPAWN_DURATION = 60
+    GO_CLEANSED_WHIPPER_ROOT = 164883
 };
 
 static const uint32 aCorruptedSongflowerQuestId[] =
@@ -1021,29 +1019,29 @@ struct go_corrupted_plant : public GameObjectScript
         {
             // despawn corrupted plant
             DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant
-            pPlayer->SummonGameObject(GO_CLEANSED_SONGFLOWER, fX, fY, fZ, 0.0f, PLANT_SPAWN_DURATION);
+            // spawn cleansed plant, which stays until its grid unloads
+            pPlayer->SummonGameObject(GO_CLEANSED_SONGFLOWER, fX, fY, fZ, 0.0f, 0);
         }
         else if (locateQuestId(QUEST_CORRUPTED_NIGHT_DRAGON, uQuestId) == QUEST_CORRUPTED_NIGHT_DRAGON)
         {
             // despawn corrupted plant
             DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant
-            pPlayer->SummonGameObject(GO_CLEANSED_NIGHT_DRAGON, fX, fY, fZ, 0.0f, PLANT_SPAWN_DURATION);
+            // spawn cleansed plant, which stays until its grid unloads
+            pPlayer->SummonGameObject(GO_CLEANSED_NIGHT_DRAGON, fX, fY, fZ, 0.0f, 0);
         }
         else if (locateQuestId(QUEST_CORRUPTED_WINDBLOSSOM, uQuestId) == QUEST_CORRUPTED_WINDBLOSSOM)
         {
             // despawn corrupted plant
             DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant
-            pPlayer->SummonGameObject(GO_CLEANSED_WINDBLOSSOM, fX, fY, fZ, 0.0f, PLANT_SPAWN_DURATION);
+            // spawn cleansed plant, which stays until its grid unloads
+            pPlayer->SummonGameObject(GO_CLEANSED_WINDBLOSSOM, fX, fY, fZ, 0.0f, 0);
         }
         else if (locateQuestId(QUEST_CORRUPTED_WHIPPER_ROOT, uQuestId) == QUEST_CORRUPTED_WHIPPER_ROOT)
         {
             // despawn corrupted plant
             DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant
-            pPlayer->SummonGameObject(GO_CLEANSED_WHIPPER_ROOT, fX, fY, fZ, 0.0f, PLANT_SPAWN_DURATION);
+            // spawn cleansed plant, which stays until its grid unloads
+            pPlayer->SummonGameObject(GO_CLEANSED_WHIPPER_ROOT, fX, fY, fZ, 0.0f, 0);
         }
         else
         {

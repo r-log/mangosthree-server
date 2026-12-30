@@ -697,8 +697,8 @@ struct go_inconspicuous_landmark : public GameObjectScript
         int iTotalPirates = rand() % 2 + 4;
         SpawnPirates(pPlayer, iTotalPirates);
 
-        // spawn chest
-        pGo->SummonGameObject(GO_PIRATE_TREASURE, -10117.715f, -4051.644f, 5.407f, 0.0f, 60);
+        // spawn chest, which stays until it is used (its use handler despawns it) or its grid unloads
+        pGo->SummonGameObject(GO_PIRATE_TREASURE, -10117.715f, -4051.644f, 5.407f, 0.0f, 0);
         return true;
     }
 };
