@@ -120,6 +120,12 @@ struct DeathPreventionRow
 /// The death-prevention row of `spellId`; NULL when the spell has none.
 DeathPreventionRow const* DeathPreventionFor(uint32 spellId);
 
+/// Whether a hit the event's absorbs took whole (`damage` 0, `absorb` above 0) counts as one that dealt damage for a
+/// proc aura with no spell_proc_event row, on the side that took a spell's hit (`procFlag`), as a white swing counts for
+/// it. Not for a periodic tick, and not for a control that damage breaks (`breaksOnDamage`: Gouge, Repentance), which
+/// needs real damage.
+bool AbsorbedSpellHitCounts(uint32 procFlag, uint32 damage, uint32 absorb, bool breaksOnDamage);
+
 namespace Spells
 {
     /// The share of its attack power a hit or tick of `spellId` adds when the creature `creatureEntry` casts it, 0 for

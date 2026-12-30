@@ -206,6 +206,15 @@ bool BreaksOnDamageProc(uint32 damage, bool takenDamage, uint32 charges, bool ow
     }
 }
 
+bool AbsorbedSpellHitCounts(uint32 procFlag, uint32 damage, uint32 absorb, bool breaksOnDamage)
+{
+    constexpr uint32 takenHits = PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_MELEE_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_RANGED_HIT | PROC_FLAG_TAKEN_RANGED_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_AOE_SPELL_HIT | PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_ANY_DAMAGE;
+    return !damage && absorb && !breaksOnDamage && (procFlag & takenHits) && !(procFlag & PROC_FLAG_ON_TAKE_PERIODIC);
+}
+
 bool SpendsBreakCharge(uint32 procFlag, uint32 damage)
 {
     constexpr uint32 takenHits = PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_MELEE_SPELL_HIT |

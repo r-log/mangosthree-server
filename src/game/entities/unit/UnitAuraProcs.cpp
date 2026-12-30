@@ -1552,9 +1552,11 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                         // script decided.
                         bool isCoreHandledMasteryProc = IsCoreHandledMasteryProc(triggeredByHolder->GetId());
                         bool const decided = isCoreHandledMasteryProc || itr->scriptAccepted;
+                        // a hit taken whole by absorbs counts as dealt for it (AbsorbedSpellHitCounts)
+                        bool const dealt = effectDamage != 0 ||
+                            AbsorbedSpellHitCounts(procFlag, damage, absorb, BreaksOnDamage(*triggeredByHolder));
                         if (!decided
-                            && !triggeredByAura->CanProcFrom(procSpell, procFlag, PROC_EX_NONE, procExtra,
-                                                             effectDamage != 0, true))
+                            && !triggeredByAura->CanProcFrom(procSpell, procFlag, PROC_EX_NONE, procExtra, dealt, true))
                         {
                             continue;
                         }
