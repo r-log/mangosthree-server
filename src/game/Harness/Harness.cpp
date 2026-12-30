@@ -613,8 +613,11 @@ namespace Harness
         //    (WorldSession.cpp:806) and Unit::RemoveFromWorld both pass
         //    GameTime::GetGameTimeMS() -- and it stays deterministic here because GameMSTime is
         //    refreshed from WorldClock, which only Step() moves while the harness runs.
-        // 2. The registry removal, while the guid still resolves to him.
-        // 3. Map::Remove(player, true), which deletes the player itself.
+        // 2. Map::Remove(player, true), which takes him off the map, then off the registry, and
+        //    deletes him (Map::DeleteFromWorld), as at a logout. The registry goes last: his items
+        //    find their owner there to leave the map's update list, and one that cannot stays
+        //    listed after it is freed.
+        // 3. Off every map there is no such removal: registry and delete by hand.
         // 4. SetPlayer(NULL): ~WorldSession runs LogoutPlayer(true) when a player is still
         //    attached (WorldSession.cpp:293-298), which would drive the whole logout cascade --
         //    the online flag, the group and guild broadcasts -- against a character that never
@@ -639,7 +642,6 @@ namespace Harness
                 {
                     owned.session->RevokeAllMovers(GameTime::GetGameTimeMS());
                 }
-                sPlayerRegistry.Remove(owned.player);
                 // FindMap, not GetMap: the classification above does not filter on IsInWorld, so
                 // the record can still be Held for a player whose map reference has already been
                 // cleared (Map::Remove ends in ResetMap), and GetMap asserts on that. Off every
@@ -653,6 +655,7 @@ namespace Harness
                 {
                     sLog.outString("MVTEST ERR %s: harness player %s held no map at teardown; deleted without a map removal",
                                    s->Name(), owned.guid.GetString().c_str());
+                    sPlayerRegistry.Remove(owned.player);
                     delete owned.player;
                 }
                 // Steps 4 and 5, and only on this branch: the player we owned is gone by our

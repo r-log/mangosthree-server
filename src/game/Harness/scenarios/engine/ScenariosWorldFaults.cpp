@@ -329,6 +329,7 @@ namespace Harness
                 {
                     return "INVALID";
                 }
+                p->DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND, true);   // the weapon he starts with
                 p->EquipNewItem((INVENTORY_SLOT_BAG_0 << 8) | EQUIPMENT_SLOT_MAINHAND, FISHING_POLE, true);
                 if (!p->HasItemFitToSpellReqirements(sSpellStore.LookupEntry(FISHING)))
                 {

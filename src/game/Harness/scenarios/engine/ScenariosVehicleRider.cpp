@@ -427,25 +427,31 @@ namespace Harness
                     *seat = FreeSeat(v, a);
                     if (*seat >= 0) { v->GetVehicleInfo()->Board(a, uint8(*seat)); }
                 });
-                At(2500, [this, gv, ga, read]()
+                // the walk to the seat takes seconds: the seat is read once it is over
+                At(7000, [this, gv, ga, read]()
                 {
-                    Creature* v = Get(gv); Creature* a = Get(ga); if (!v || !a || !a->IsBoarded()) { return; }
+                    Creature* v = Get(gv); Creature* a = Get(ga); if (!v || !a || !Seated(a)) { return; }
                     *read = "right=" + LeaveTo(v, a, -1.0f);
                 });
-                At(4000, [this, gv, gb, seat]()
+                At(9000, [this, gv, gb, seat]()
                 {
                     Creature* v = Get(gv); Creature* b = Get(gb); if (!v || !b || *seat < 0) { return; }
                     v->GetVehicleInfo()->Board(b, uint8(*seat));
                 });
-                At(5500, [this, gv, gb, read]()
+                At(16000, [this, gv, gb, read]()
                 {
                     Creature* v = Get(gv); Creature* b = Get(gb);
-                    if (!v || !b || !b->IsBoarded() || read->empty()) { Verdict("right=INVALID(not aboard)"); return; }
+                    if (!v || !b || !Seated(b) || read->empty()) { Verdict("right=INVALID(not aboard)"); return; }
                     Verdict(*read + " | left=" + LeaveTo(v, b, 1.0f));
                 });
             }
 
         private:
+            static bool Seated(Creature* c)
+            {
+                return c->IsBoarded() && c->movespline->Finalized();
+            }
+
             /// Unboards `rider` and reads where its exit spline ends against the point a yard from its seat along the
             /// vehicle's y axis, `side` -1 for its right, on the floor under the vehicle.
             std::string LeaveTo(Creature* v, Creature* rider, float side)
