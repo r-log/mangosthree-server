@@ -26,8 +26,11 @@
 #include "spells/classes/ClassScripts.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"
 #include "Utilities/Timer.h"
+
+#include <functional>
 
 uint32 ClassScripts::RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files)
 {
@@ -65,5 +68,23 @@ bool ClassScripts::OpensGate(int32& word, uint32 now, uint32 gapMs)
         return false;
     }
     word = int32(now ? now : 1);
+    return true;
+}
+
+bool ClassScripts::FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent)
+{
+    uint64 const line = uint64(maxHealth) * percent;
+    return uint64(health) * 100 >= line && damage < health && uint64(health - damage) * 100 < line;
+}
+
+bool ClassScripts::StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, int64 nowMs, uint32 seconds,
+                                   std::function<void()> const& start)
+{
+    if (store.HasSpellCooldown(spell, nowMs))
+    {
+        return false;
+    }
+    start();
+    store.AddSpellCooldown(spell, 0, nowMs + int64(seconds) * IN_MILLISECONDS);
     return true;
 }
