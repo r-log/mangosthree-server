@@ -75,7 +75,9 @@ namespace Harness
         class WarlockEnslaveDemon : public WarlockGuardiansScenario
         {
         public:
-            WarlockEnslaveDemon() : WarlockGuardiansScenario("warlock-enslave-demon", 1324, "enslave") {}
+            explicit WarlockEnslaveDemon(char const* name = "warlock-enslave-demon", int order = 1324,
+                                         char const* category = "enslave")
+                : WarlockGuardiansScenario(name, order, category) {}
 
         protected:
             std::vector<uint32> Spells() const override { return { kEnslaveDemon }; }
@@ -165,12 +167,7 @@ namespace Harness
                     reads["pet"] = p->GetPet() ? 1 : 0;
                     m_rec.Note("the demon's victim " + VictimText(reads["passiveVictim"]) + ", its stance " + StanceOf(demon) + "; he has " +
                                (reads["pet"] ? "a pet" : "no pet"));
-                    p->Uncharm();
-                    // The charm's removal gives the demon a fresh AI of the factory's (Aura::HandleModCharm), which attacks
-                    // him at once: the decorator goes back over it, it is silenced and its combat stopped before the verdict.
-                    demon->SetAI(new HarnessAI(demon, demon->AI(), this));
-                    Silence(demon);
-                    demon->Combat().CombatStop(true);
+                    ReturnDemon(*p, *demon);
                     return;
                 }
             }
@@ -204,21 +201,20 @@ namespace Harness
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
-        private:
             static constexpr uint32 kEnslaveDemon = 1098;
             static constexpr uint32 kFelhound = 55662;          ///< a demon of the world database: level 85..85, creature type demon, MechanicImmuneMask 0, no AIName, no addon aura
             static constexpr float kCamelGap = 10.0f;           ///< the Camel's distance from the demon, across his front
-
             static constexpr uint32 kEnslaveMs = 3500;          ///< the cast's 3 s and the charm's apply
-            static constexpr uint32 kAttackMs = 2000;
-            static constexpr uint32 kPassiveMs = 2500;
-            static constexpr uint32 kReadMs = 500;
-            static constexpr uint32 kEndMs = 500;
-            static constexpr uint32 kEnslaveStep = 0;
-            static constexpr uint32 kAttackStep = 1;
-            static constexpr uint32 kPassiveStep = 2;
-            static constexpr uint32 kReadStep = 3;
-            static constexpr size_t kSteps = 5;
+
+            /// Takes the charm off. Its removal gives the demon a fresh AI of the factory's (Aura::HandleModCharm), which
+            /// attacks him at once: the decorator goes back over it, it is silenced and its combat stopped before the verdict.
+            void ReturnDemon(Player& p, Creature& demon)
+            {
+                p.Uncharm();
+                demon.SetAI(new HarnessAI(&demon, demon.AI(), this));
+                Silence(&demon);
+                demon.Combat().CombatStop(true);
+            }
 
             /// The pet action `action` as the 4.3.4 client sends it (CGPetInfo::SendPetAction): the demon's guid, the action
             /// word, the target's guid and three zero floats, handed to the pet action handler.
@@ -231,6 +227,17 @@ namespace Harness
                 packet << float(0.0f) << float(0.0f) << float(0.0f);
                 PetHandlers::HandlePetAction(*SessionOf(*p), packet);
             }
+
+        private:
+            static constexpr uint32 kAttackMs = 2000;
+            static constexpr uint32 kPassiveMs = 2500;
+            static constexpr uint32 kReadMs = 500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kEnslaveStep = 0;
+            static constexpr uint32 kAttackStep = 1;
+            static constexpr uint32 kPassiveStep = 2;
+            static constexpr uint32 kReadStep = 3;
+            static constexpr size_t kSteps = 5;
 
             /// Whether `demon` runs the AI that obeys the pet bar: the class of its AI is named CharmedPetAI (the
             /// decorating harness AI is gone once the charm has chosen the demon's AI again).
@@ -253,10 +260,95 @@ namespace Harness
                        info->HasReactState(REACT_AGGRESSIVE) ? "aggressive" : info->HasReactState(REACT_ASSIST) ? "assist" : "other";
             }
         };
+
+        /**
+         * S1507 `warlock-enslave-demon-next-target`: the Felhound of 1324, enslaved and set on Assist, fights Camel A when
+         * told that its master attacks it. He attacks Camel B, and A is killed half a second later, before the three
+         * seconds an Assist creature waits to leave a living target are over. Then the demon is
+         * put on Camel C, he attacks B again, and half a second later presses Follow: it leaves C and must not take B.
+         *
+         * `next=<its victim before the kill>,<one second after it>,<one second after Follow>`: `a`, `b`, `c` or `none`.
+         */
+        class WarlockEnslavedDemonNextTarget : public WarlockEnslaveDemon
+        {
+        public:
+            WarlockEnslavedDemonNextTarget() : WarlockEnslaveDemon("warlock-enslave-demon-next-target", 1507, "next") {}
+
+        protected:
+            std::vector<std::pair<float, float> > ExtraTargets() const override
+            {
+                return { { 0.0f, kCamelGap }, { 0.0f, -kCamelGap }, { 0.0f, 2.0f * kCamelGap } };
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kEnslaveMs), Wait(500), Wait(1000), Wait(500), Wait(1000), Wait(500) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* demon) override
+            {
+                if (atRead)
+                {
+                    return;
+                }
+                Creature* a = st.targets.size() > 3 ? Get(st.targets[1]) : NULL;
+                Creature* b = a ? Get(st.targets[2]) : NULL;
+                Creature* c = a ? Get(st.targets[3]) : NULL;
+                if (!demon || (k < 3 && !a) || !b || !c)
+                {
+                    m_rec.Note("the demon and the Camels are not all staged");
+                    return;
+                }
+                Unit const* victim = demon->getVictim();
+                std::string const on = !victim ? "none" : victim == a ? "a" : victim == b ? "b" : victim == c ? "c" : "other";
+                m_rec.Note("step " + U(k) + ": the demon's victim " + on);
+                if (k == 0)
+                {
+                    p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                    CastAsHandler(p, kEnslaveDemon, demon, uint8(1));
+                }
+                else if (k == 1)
+                {
+                    PetAction(p, demon, MAKE_UNIT_ACTION_BUTTON(REACT_ASSIST, ACT_REACTION), ObjectGuid());
+                    Pets::NotifyOwnerAttacked(*p, *a);
+                    Pets::NotifyOwnerAttacked(*p, *b);
+                }
+                else if (k == 2)
+                {
+                    m_seen = on;
+                    p->Combat().DealDamage(a, a->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                }
+                else if (k == 3)
+                {
+                    m_seen += "," + on;
+                    demon->AI()->AttackStart(c);
+                    Pets::NotifyOwnerAttacked(*p, *b);
+                }
+                else if (k == 4)
+                {
+                    PetAction(p, demon, MAKE_UNIT_ACTION_BUTTON(COMMAND_FOLLOW, ACT_COMMAND), ObjectGuid());
+                }
+                else
+                {
+                    m_seen += "," + on;
+                    ReturnDemon(*p, *demon);
+                }
+            }
+
+            std::string Own(St const& /*st*/) const override
+            {
+                return "next=" + m_seen + (m_seen == "a,b,none" ? "(OK: " : "(BUG: ") +
+                       "an enslaved demon goes on to its master's target when its own dies, and leaves it when called back)";
+            }
+
+        private:
+            std::string m_seen;
+        };
     }
 
     void RegisterWarlockEnslaveDemonScenarios(Runner& r)
     {
         r.Register(new WarlockEnslaveDemon());
+        r.Register(new WarlockEnslavedDemonNextTarget());
     }
 }

@@ -64,6 +64,7 @@ void CharmedPetAI::OwnerAttacked(Unit* victim)
     else if (m_assistCandidate != victim->GetObjectGuid())
     {
         m_assistCandidate = victim->GetObjectGuid();
+        m_assistFormer = current->GetObjectGuid();
         m_assistHeldMs = 0;
     }
 }
@@ -72,9 +73,16 @@ void CharmedPetAI::UpdateAssist(uint32 diff)
 {
     Unit* candidate = m_creature->GetMap()->GetUnit(m_assistCandidate);
     if (!candidate || !candidate->IsAlive() || !candidate->IsTargetableForAttack() || !Reacts(REACT_ASSIST)
-        || !m_creature->getVictim())
+        || (!m_creature->getVictim() && !Pets::AssistTargetFell(*m_creature, m_assistFormer)))
     {
         m_assistCandidate.Clear();
+        return;
+    }
+
+    if (!m_creature->getVictim())
+    {
+        m_assistCandidate.Clear();
+        AttackStart(candidate);
         return;
     }
 
@@ -162,6 +170,11 @@ void CharmedPetAI::MoveInLineOfSight(Unit* who)
 
 void CharmedPetAI::AttackStart(Unit* who)
 {
+    // a new victim, by the controller's command or its own choice, ends a pending Assist switch
+    if (who && who != m_creature->getVictim())
+    {
+        m_assistCandidate.Clear();
+    }
     if (!who || !m_creature->Combat().Attack(who, true))
     {
         return;

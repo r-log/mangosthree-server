@@ -562,6 +562,15 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
             ResetEffectDamageAndHeal();
         }
+        // and his Assist pet hears of it, as of a hit with an effect left (Auto Shot is damage alone), when the two see
+        // each other
+        else if (speed > 0.0f && m_damage > 0 && realCaster && realCaster != unit && unit->IsAlive() &&
+                 Spells::DrawsIntoCombat(*m_spellInfo) && !IsPositiveSpell(m_spellInfo->ID) &&
+                 unit->IsVisibleForOrDetect(m_caster, m_caster, false) &&
+                 m_caster->IsVisibleForOrDetect(unit, unit, false))
+        {
+            Pets::NotifyOwnerAttacked(*realCaster, *unit);
+        }
         return false;
     }
 

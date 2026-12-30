@@ -49,6 +49,12 @@ bool Pets::AssistSwitchDue(uint32 heldMs, uint32 switchAfterMs)
     return heldMs >= switchAfterMs;
 }
 
+bool Pets::AssistTargetFell(Unit const& pet, ObjectGuid former)
+{
+    Unit const* const unit = pet.GetMap()->GetUnit(former);
+    return !unit || !unit->IsAlive();
+}
+
 bool Pets::HeldBack(Unit& attacker)
 {
     CharmInfo* charmInfo = attacker.GetTypeId() == TYPEID_UNIT ? attacker.GetCharmInfo() : NULL;

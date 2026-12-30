@@ -28,6 +28,7 @@
 
 #include "Platform/Define.h"
 
+class ObjectGuid;
 class Unit;
 
 /**
@@ -47,6 +48,10 @@ namespace Pets
     /// Whether an Assist pet switches to the owner's new target after the owner has attacked it for `heldMs`: at or
     /// past `switchAfterMs`.
     bool AssistSwitchDue(uint32 heldMs, uint32 switchAfterMs);
+
+    /// Whether the unit `former` that `pet` fought is dead or gone, so that the pet goes on to its owner's new target at
+    /// once; false for one still alive, which the pet left because it was told to.
+    bool AssistTargetFell(Unit const& pet, ObjectGuid former);
 
     /// Whether a hit of `attacker` starts no attack of its own: a creature a player works through a pet bar (his pet,
     /// a commanded guardian, a charmed creature) on the Passive stance, or a pet still coming back to him on Follow.

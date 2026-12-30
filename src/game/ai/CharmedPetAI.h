@@ -63,7 +63,8 @@ class CharmedPetAI : public CreatureAI
         void UpdateAI(uint32 const diff) override;
 
     private:
-        /// Counts the time the controller has attacked the Assist candidate and switches to it when that time is due.
+        /// Counts the time the controller has attacked the Assist candidate and switches to it when that time is due, or
+        /// at once when its own target has died.
         void UpdateAssist(uint32 diff);
         /// One autocast spell of the bar, picked at random among those that can be cast now.
         void Autocast(Unit* victim);
@@ -76,6 +77,7 @@ class CharmedPetAI : public CreatureAI
 
         bool m_inCombat;                                    ///< it has started an attack its update has not ended
         ObjectGuid m_assistCandidate;                       ///< the controller's new target an Assist creature may switch to
+        ObjectGuid m_assistFormer;                          ///< the victim it had when the candidate came
         uint32 m_assistHeldMs = 0;                          ///< how long the controller has attacked the candidate
 };
 

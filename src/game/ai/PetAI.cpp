@@ -722,15 +722,17 @@ void PetAI::OwnerAttacked(Unit* victim)
     else if (m_assistCandidate != victim->GetObjectGuid())
     {
         m_assistCandidate = victim->GetObjectGuid();
+        m_assistFormer = current->GetObjectGuid();
         m_assistHeldMs = 0;
     }
 }
 
 /**
- * @brief Counts the time the owner has attacked the Assist candidate and switches to it when that time is due.
+ * @brief Counts the time the owner has attacked the Assist candidate and switches to it when that time is due, or at
+ * once when the pet's own target has died.
  *
  * The candidate is dropped when it is gone, dead or no longer attackable, when the pet has left the Assist stance or
- * has no victim.
+ * comes back on Follow, or when it was told to leave a target that still lives.
  *
  * @param diff The elapsed time since the last update in milliseconds.
  */
@@ -739,9 +741,16 @@ void PetAI::UpdateAssist(uint32 diff)
     CharmInfo* charmInfo = m_creature->GetCharmInfo();
     Unit* candidate = m_creature->GetMap()->GetUnit(m_assistCandidate);
     if (!candidate || !candidate->IsAlive() || !candidate->IsTargetableForAttack() || !charmInfo
-        || !charmInfo->HasReactState(REACT_ASSIST) || !m_creature->getVictim())
+        || !charmInfo->HasReactState(REACT_ASSIST) || m_pet->GetIsRetreating()
+        || (!m_creature->getVictim() && !Pets::AssistTargetFell(*m_creature, m_assistFormer)))
     {
         ClearAssistCandidate();
+        return;
+    }
+
+    if (!m_creature->getVictim())
+    {
+        AttackStart(candidate);
         return;
     }
 
@@ -758,6 +767,7 @@ void PetAI::UpdateAssist(uint32 diff)
 void PetAI::ClearAssistCandidate()
 {
     m_assistCandidate.Clear();
+    m_assistFormer.Clear();
     m_assistHeldMs = 0;
 }
 

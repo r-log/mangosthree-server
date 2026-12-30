@@ -78,6 +78,7 @@ class PetAI : public CreatureAI
         ObjectGuid m_beforeTaunt;                           ///< its victim when that taunt came
 
         ObjectGuid m_assistCandidate;                       ///< the owner's new target an Assist pet may switch to
+        ObjectGuid m_assistFormer;                          ///< the victim the pet had when the candidate came
         uint32 m_assistHeldMs;                              ///< how long the owner has attacked the candidate
 };
 #endif
