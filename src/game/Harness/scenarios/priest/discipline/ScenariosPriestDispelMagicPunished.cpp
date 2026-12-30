@@ -63,6 +63,7 @@ namespace Harness
             std::vector<Step> Steps() const override { return { Wait(kStepMs) }; }
 
             std::vector<SpellPrint> Prints() const override { return std::vector<SpellPrint>(); }
+            bool TakesDamage() const override { return true; }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
