@@ -987,6 +987,7 @@ void Player::CastItemUseSpell(Item* item, SpellCastTargets const& targets, uint8
  */
 void Player::_RemoveAllItemMods()
 {
+    m_inventoryMgr->GetSkillEnchantments().Hold();          // the auras go next, and skills with them
     DEBUG_LOG("_RemoveAllItemMods start.");
 
     for (int i = 0; i < INVENTORY_SLOT_BAG_END; ++i)
@@ -1119,6 +1120,7 @@ void Player::_ApplyAllItemMods()
     UpdateWeaponSpellMods(*this);
 
     DEBUG_LOG("_ApplyAllItemMods complete.");
+    m_inventoryMgr->GetSkillEnchantments().Release(*this);
 }
 
 void Player::_ApplyAllLevelScaleItemMods(bool apply)

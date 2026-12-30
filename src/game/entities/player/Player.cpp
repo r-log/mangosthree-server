@@ -2327,7 +2327,6 @@ void Player::InitStatsForLevel(bool reapplyMods)
 {
     if (reapplyMods)                                        // reapply stats values only on .reset stats (level) command
     {
-        m_inventoryMgr->GetSkillEnchantments().Hold();      // until every bonus is back
         _RemoveAllStatBonuses();
     }
 
@@ -2492,7 +2491,6 @@ void Player::InitStatsForLevel(bool reapplyMods)
     if (reapplyMods)                                        // reapply stats values only on .reset stats (level) command
     {
         _ApplyAllStatBonuses();
-        m_inventoryMgr->GetSkillEnchantments().Release(*this);
     }
 
     // set current level health and mana/energy to maximum after applying all mods.
