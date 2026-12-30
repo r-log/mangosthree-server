@@ -29,6 +29,7 @@
 
 #include "entities/player/spells/Specializations.h"
 #include "entities/player/spells/TrainerAchievements.h"
+#include "spells/pipeline/SpecializationRecipes.h"
 
 #include <set>
 
@@ -55,6 +56,15 @@ TEST(TheProfessionsSpecializationsAreApart)
     CHECK(!Holds({ 20219 }, 28677));
     CHECK(Holds({ 28672 }, 28675));
     CHECK(!Holds({ 20219, 28675 }, 1234));
+}
+
+TEST(ASpecializationsRecipesAreItsOwn)
+{
+    CHECK_EQ(SpecializationRecipes::Of(23486), 20222u);     // Dimensional Ripper
+    CHECK_EQ(SpecializationRecipes::Of(23489), 20219u);     // Ultrasafe Transporter
+    CHECK_EQ(SpecializationRecipes::Of(12760), 20222u);     // Goblin Sapper Charge
+    CHECK_EQ(SpecializationRecipes::Of(12899), 20219u);     // Gnomish Shrink Ray
+    CHECK_EQ(SpecializationRecipes::Of(15633), 0u);         // Lil' Smoky is every engineer's
 }
 
 TEST(TheTwoNorthrendCloaksAskTheirAchievements)

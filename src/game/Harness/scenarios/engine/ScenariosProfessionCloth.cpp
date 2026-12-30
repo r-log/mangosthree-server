@@ -25,7 +25,7 @@
 
 /**
  * @file ScenariosProfessionCloth.cpp
- * @brief Tailoring and Engineering (4600 to 4610, 4612): the recipes a trainer teaches for an achievement or to one
+ * @brief Tailoring and Engineering (4600 to 4610, 4612, 4613): the recipes a trainer teaches for an achievement or to one
  * class, the engineering specializations, teleporters and rockets, a craft of each, embroidery and a tinker.
  */
 
@@ -780,6 +780,71 @@ namespace Harness
             ObjectGuid m_other;
             ObjectGuid m_gloves;
         };
+
+        /// 4613: a specialization's recipe is made by its engineer and refused to the other and, unlearned, to him:
+        /// Goblin Rocket Fuel Recipe held, refused to a Gnomish Engineer (who makes the Inlaid Mithril Cylinder
+        /// Plans), and made again after switching back.
+        class SpecializationRecipes : public SpecializationScenario
+        {
+        public:
+            SpecializationRecipes() : SpecializationScenario("engineering-specialization-recipes", 4613) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(SKILL_ENGINEERING, 300);
+                if (!p || !Give(*p, 10647, 5) || !Give(*p, 10648, 5))
+                {
+                    Verdict("held=INVALID(spawn or store failed)");
+                    return;
+                }
+                p->learnSpell(kGoblin, false);
+                p->learnSpell(12715, false);
+                p->learnSpell(12895, false);
+                m_player = p->GetObjectGuid();
+                Cast(*p, 12715);
+                At(8000, [this]() { Step(10644, m_held, [](Player& p)
+                {
+                    p.removeSpell(kGoblin);
+                    p.learnSpell(kGnomish, false);
+                    Cast(p, 12715);
+                }); });
+                At(16000, [this]() { Step(10644, m_other, [](Player& p) { Cast(p, 12895); }); });
+                At(24000, [this]() { Step(10713, m_own, [](Player& p)
+                {
+                    ForgetGnomish(p);
+                    p.learnSpell(kGoblin, false);
+                    Cast(p, 12715);
+                }); });
+                At(32000, [this]()
+                {
+                    Step(10644, m_back, [](Player&) {});
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    Verdict(Judge("held", m_held == 1, "made " + Num(m_held)) + " | " +
+                            Judge("notHeld", !m_other && p && p->HasSpell(12715), "made " + Num(m_other)) + " | " +
+                            Judge("own", m_own == 1, "made " + Num(m_own)) + " | " +
+                            Judge("back", m_back == 1, "made " + Num(m_back)));
+                });
+            }
+
+        private:
+            /// Counts what the last cast made of `item`, takes it away, then does the next thing.
+            template<typename Next>
+            void Step(uint32 item, uint32& made, Next next)
+            {
+                if (Player* p = sPlayerRegistry.Find(m_player))
+                {
+                    made = Held(*p, item);
+                    if (made)
+                    {
+                        p->DestroyItemCount(item, made, true);
+                    }
+                    next(*p);
+                }
+            }
+
+            ObjectGuid m_player;
+            uint32 m_held = 0, m_other = 0, m_own = 0, m_back = 0;
+        };
     }
 
     void RegisterProfessionClothScenarios(Runner& r)
@@ -796,5 +861,6 @@ namespace Harness
         r.Register(new CraftsByCast());
         r.Register(new Embroidery());
         r.Register(new Tinker());
+        r.Register(new SpecializationRecipes());
     }
 }

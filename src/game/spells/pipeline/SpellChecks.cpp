@@ -68,6 +68,7 @@
 #include "Utilities/Util.h"
 #include "data/hooks/CommandHooks.h"
 #include "economy/SkillDiscovery.h"
+#include "spells/pipeline/SpecializationRecipes.h"
 #include "data/dbc/DB2Stores.h"
 #include "entities/creature/Vehicle.h"
 #include "data/world/DisableMgr.h"
@@ -96,7 +97,6 @@
 SpellCastResult Spell::CheckCast(bool strict)
 {
     Player* const casterPlayer = m_caster->ToPlayer();
-
     // check cooldowns to prevent cheating (ignore passive spells, that client side visual only)
     if (casterPlayer && !m_spellInfo->HasAttribute(SPELL_ATTR_PASSIVE) &&
         casterPlayer->HasSpellCooldown(m_spellInfo->ID))
@@ -111,15 +111,15 @@ SpellCastResult Spell::CheckCast(bool strict)
         }
     }
 
-    // check global cooldown
-    if (strict && !m_IsTriggeredSpell && HasGlobalCooldown())
+    if (strict && !m_IsTriggeredSpell && HasGlobalCooldown())     // the global cooldown
     {
         return SPELL_FAILED_NOT_READY;
     }
     if (casterPlayer && m_spellInfo->ID == 64323 && !HasExplicitDiscovery(m_spellInfo->ID, casterPlayer))
-    {
         return SPELL_FAILED_CUSTOM_ERROR;   // a Book of Glyph Mastery with nothing left to teach is kept (error 62)
-    }
+    if (uint32 const needed = SpecializationRecipes::Of(m_spellInfo->ID);
+        needed && casterPlayer && !casterPlayer->HasSpell(needed))
+        return SPELL_FAILED_SPELL_UNAVAILABLE;   // a specialization's recipe waits for it
 
     // only allow triggered spells if at an ended battleground
     if (!m_IsTriggeredSpell && casterPlayer)
