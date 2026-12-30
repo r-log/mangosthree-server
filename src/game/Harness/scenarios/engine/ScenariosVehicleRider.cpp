@@ -32,6 +32,8 @@
 #include "entities/creature/Vehicle.h"
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "maps/Map.h"
 #include "movement/MoveSpline.h"
 
@@ -401,6 +403,56 @@ namespace Harness
                 return Word(off, off <= 0.2f);
             }
         };
+
+        /// Two wolves ride a Demolisher by the ride spell, one dies, then the other leaves: `rides=OK|BUG | other=OK|BUG
+        /// | gone=OK|BUG`. rides: each carries the ride's own aura; other: the second stays aboard when the first dies;
+        /// gone: neither keeps the aura once off.
+        class VehicleRideAura : public Scenario
+        {
+        public:
+            VehicleRideAura() : Scenario("vehicle-ride-aura", 4125) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* a = Spawn(RIDER_WOLF, RIDE_X + 4.0f, RIDE_Y, Ground(RIDE_X + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* b = Spawn(RIDER_WOLF, RIDE_X - 4.0f, RIDE_Y, Ground(RIDE_X - 4.0f, RIDE_Y, RIDE_Z), 0.0f);
+                if (!v || !a || !b) { Verdict("rides=INVALID(spawn failed)"); return; }
+                Silence(v);
+                Silence(a);
+                Silence(b);
+                const ObjectGuid gv = v->GetObjectGuid(), ga = a->GetObjectGuid(), gb = b->GetObjectGuid();
+                auto read = std::make_shared<std::string>();
+
+                At(1000, [this, gv, ga, gb]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); Creature* b = Get(gb); if (!v || !a || !b) { return; }
+                    RideBySpell(a, v);
+                    RideBySpell(b, v);
+                });
+                At(2000, [this, ga, gb, read]()
+                {
+                    Creature* a = Get(ga); Creature* b = Get(gb);
+                    if (!a || !b || !a->IsBoarded() || !b->IsBoarded()) { return; }
+                    const bool both = a->Auras().HasAura(SPELL_RIDE_VEHICLE_HARDCODED) &&
+                                      b->Auras().HasAura(SPELL_RIDE_VEHICLE_HARDCODED);
+                    *read = std::string("rides=") + (both ? "OK" : "BUG");
+                    a->Combat().DealDamage(a, a->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                });
+                At(3000, [this, gv, ga, gb, read]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); Creature* b = Get(gb);
+                    if (!v || !a || !b || read->empty()) { Verdict("rides=INVALID(not aboard)"); return; }
+                    const bool stays = b->IsBoarded();
+                    v->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, gb);
+                    const bool gone = !a->IsBoarded() && !b->IsBoarded() &&
+                                      !a->Auras().HasAura(SPELL_RIDE_VEHICLE_HARDCODED) &&
+                                      !b->Auras().HasAura(SPELL_RIDE_VEHICLE_HARDCODED);
+                    Verdict(*read + " | other=" + (stays ? "OK" : "BUG") + " | gone=" + (gone ? "OK" : "BUG"));
+                });
+            }
+        };
     }
 
     void RegisterVehicleRiderScenarios(Runner& r)
@@ -410,5 +462,6 @@ namespace Harness
         r.Register(new VehicleChaseSeated());
         r.Register(new VehicleExitBeside());
         r.Register(new VehicleUnboardAll());
+        r.Register(new VehicleRideAura());
     }
 }

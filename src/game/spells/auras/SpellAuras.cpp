@@ -3737,11 +3737,14 @@ void SpellAuraHolder::UnregisterAndCleanupTrackedAuras()
     }
     else if (trackedType == TRACK_AURA_TYPE_CONTROL_VEHICLE)
     {
+        // A ride is two holders of one rider's cast: the control aura on the vehicle and the ride's own on the
+        // rider. Each takes the other with it, and only the rider's: other riders cast the same spell on the same
+        // vehicle, and this rider's own vehicle may carry riders who cast it too.
         Unit* caster = GetCaster();
         if (caster && IsSpellHaveAura(GetSpellProto(), SPELL_AURA_CONTROL_VEHICLE, GetAuraFlags()))
         {
             caster->Auras().GetTrackedAuraTargets(trackedType).erase(GetSpellProto());
-            caster->Auras().RemoveAurasDueToSpell(GetSpellProto()->ID);
+            caster->Auras().RemoveAurasByCasterSpell(GetSpellProto()->ID, caster->GetObjectGuid());
         }
         else if (caster)
         {
@@ -3753,7 +3756,7 @@ void SpellAuraHolder::UnregisterAndCleanupTrackedAuras()
                 scTarget.erase(find);
                 if (Unit* vehicle = caster->GetMap()->GetUnit(vehicleGuid))
                 {
-                    vehicle->Auras().RemoveAurasDueToSpell(GetSpellProto()->ID, NULL, AURA_REMOVE_BY_DEFAULT);
+                    vehicle->Auras().RemoveAurasByCasterSpell(GetSpellProto()->ID, caster->GetObjectGuid(), AURA_REMOVE_BY_DEFAULT);
                 }
             }
         }
