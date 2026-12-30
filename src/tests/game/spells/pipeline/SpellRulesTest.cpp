@@ -236,3 +236,13 @@ TEST(SpellRules_APassiveCastThatDrawsNothingIsToldOnlyForInstantProcWork)
     CHECK(noticeOf(SPELL_EFFECT_LANGUAGE, 0) == CastNotice::Unannounced);
     CHECK(noticeOf(0, 0) == CastNotice::Unannounced);
 }
+
+TEST(SpellRules_EmpowerWillsCharmEffectTakesOneCharm)
+{
+    CHECK_EQ(Spells::DispelMechanicCount(16171, 1, 0), int32(1));
+    CHECK_EQ(Spells::DispelMechanicCount(16171, 0, 1), int32(1));
+    // another spell's 0, and another effect's, take none
+    CHECK_EQ(Spells::DispelMechanicCount(31643, 2, 0), int32(0));
+    CHECK_EQ(Spells::DispelMechanicCount(22891, 1, 0), int32(0));
+    CHECK_EQ(Spells::DispelMechanicCount(16171, 2, 0), int32(0));
+}
