@@ -26,7 +26,7 @@
 /**
  * @file ScenariosProfessionAlchemy.cpp
  * @brief Alchemy: the masteries' extra items, transmutes, recipes found while brewing and the mastery quests
- * (4540 to 4548). A craft that is repeated to make a chance certain is cast at once and free.
+ * (4540 to 4549). A craft that is repeated to make a chance certain is cast at once and free.
  */
 
 #include "Harness/Scenario.h"
@@ -64,7 +64,7 @@ namespace Harness
         uint32 const kStone = 9149;                         ///< Philosopher's Stone, the tool of a transmute
         uint32 const kVolatileLife = 52329;
         uint32 const kRandomElement = 54464;                ///< stands for the loot of Transmute: Living Elements
-        uint32 const kElements[] = { 52325, 52326, 52327, 52328 };  ///< Volatile Fire, Water, Air, Earth
+        uint32 const kElements[] = { 52325, 52326, 52327, 52328 };  ///< Volatile Fire, Water, Earth, Air
 
         std::string Num(uint32 v) { return std::to_string(v); }
 
@@ -195,8 +195,8 @@ namespace Harness
             }
         };
 
-        /// 4541: Transmute: Living Elements gives volatiles and nothing of the item that stands for them, and over 300
-        /// casts a Transmutation Master gets a second helping at times.
+        /// 4541: Transmute: Living Elements gives volatiles and nothing of the item that stands for them, and a
+        /// Transmutation Master gets 4 to 8 more of a random one.
         class LivingElements : public AlchemyScenario
         {
         public:
@@ -212,14 +212,14 @@ namespace Harness
                     return;
                 }
                 master->learnSpell(kTransmutationMaster, false);
-                uint32 left = 0, fewest = 1000, doubles = 0, plainMost = 0;
+                uint32 left = 0, fewest = 1000, most = 0, plainMost = 0;
                 for (uint32 i = 0; i < 300; ++i)
                 {
                     Craft(*master, 78866);
                     left += Take(*master, kRandomElement);
                     uint32 const made = Volatiles(*master);
                     fewest = made < fewest ? made : fewest;
-                    doubles += made > 16 ? 1 : 0;           // one helping is 14 to 16
+                    most = made > most ? made : most;
                 }
                 for (uint32 i = 0; i < 100; ++i)
                 {
@@ -229,9 +229,8 @@ namespace Harness
                     plainMost = made > plainMost ? made : plainMost;
                 }
                 Verdict(Judge("standIn", !left, Num(left) + " of the random element kept") + " | " +
-                        Judge("volatiles", fewest >= 14 && plainMost <= 16, "fewest " + Num(fewest) + ", plain most " +
-                              Num(plainMost)) + " | " +
-                        Judge("extra", doubles > 0, Num(doubles) + " of 300 doubled"));
+                        Judge("plain", plainMost >= 14 && plainMost <= 16, "most " + Num(plainMost)) + " | " +
+                        Judge("extra", fewest >= 18 && most <= 24, "master from " + Num(fewest) + " to " + Num(most)));
             }
 
         private:
@@ -400,6 +399,72 @@ namespace Harness
                     known += p.HasSpell(spell) ? 1 : 0;
                 }
                 return known;
+            }
+        };
+
+        /// 4549: in Mount Hyjal Living Elements gives Volatile Fire and in Uldum Volatile Air, in Mulgore one of any
+        /// element; a master's extra is random also in Hyjal.
+        class LivingElementsByZone : public AlchemyScenario
+        {
+        public:
+            LivingElementsByZone() : AlchemyScenario("living-elements-by-zone", 4549) {}
+
+            void Prepare() override
+            {
+                Player* hyjal = StandAt(5580.16f, -3608.15f, 1570.6f);      // Nordrassil
+                Player* uldum = StandAt(-9448.21f, -962.08f, 111.01f);      // Ramkahen
+                Player* away = Stand(525);
+                Player* master = StandAt(5578.16f, -3608.15f, 1570.6f);
+                if (!hyjal || !uldum || !away || !master)
+                {
+                    Verdict("hyjal=INVALID(spawn failed)");
+                    return;
+                }
+                master->learnSpell(kTransmutationMaster, false);
+                uint32 fire[4] = {}, air[4] = {}, any[4] = {}, bonus[4] = {};
+                for (uint32 i = 0; i < 100; ++i)
+                {
+                    Cast78866(*hyjal, fire);
+                    Cast78866(*uldum, air);
+                    Cast78866(*away, any);
+                    Cast78866(*master, bonus);
+                }
+                uint32 const kinds = (any[0] ? 1 : 0) + (any[1] ? 1 : 0) + (any[2] ? 1 : 0) + (any[3] ? 1 : 0);
+                Verdict(Judge("hyjal", fire[0] && !fire[1] && !fire[2] && !fire[3], Kinds(fire)) + " | " +
+                        Judge("uldum", air[3] && !air[0] && !air[1] && !air[2], Kinds(air)) + " | " +
+                        Judge("elsewhere", kinds >= 3, Kinds(any)) + " | " +
+                        Judge("masterExtra", bonus[0] >= 1400 && bonus[1] && bonus[3], Kinds(bonus)));
+            }
+
+        private:
+            Player* StandAt(float x, float y, float z)
+            {
+                Player* p = SpawnPlayer(x, y, z, 0.0f);
+                StagePlan plan;
+                plan.level = 85;
+                if (!p || !StagePlayer(*p, plan))
+                {
+                    return NULL;
+                }
+                p->SetSkill(SKILL_ALCHEMY, 525, 525);
+                return p;
+            }
+
+            /// One transmute; `made` counts Volatile Fire, Water, Air and Earth.
+            static void Cast78866(Player& p, uint32 (&made)[4])
+            {
+                Craft(p, 78866);
+                for (uint32 i = 0; i < 4; ++i)
+                {
+                    made[i] += Take(p, kElements[i]);
+                }
+            }
+
+            /// Fire, Water, Earth and Air, in the order of the counts.
+            static std::string Kinds(uint32 const (&made)[4])
+            {
+                return "fire " + Num(made[0]) + ", water " + Num(made[1]) + ", earth " + Num(made[2]) + ", air " +
+                       Num(made[3]);
             }
         };
 
@@ -601,5 +666,6 @@ namespace Harness
         r.Register(new MasteryQuestsNeedAlchemy());
         r.Register(new OneMasteryAtATime());
         r.Register(new MasteryStaysUnlearned());
+        r.Register(new LivingElementsByZone());
     }
 }

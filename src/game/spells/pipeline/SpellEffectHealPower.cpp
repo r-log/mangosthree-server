@@ -26,6 +26,8 @@
 #include "Platform/Define.h"
 #include <vector>
 #include "Database/DatabaseEnv.h"
+#include "economy/LivingElements.h"
+#include "maps/GridMap.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
@@ -542,6 +544,28 @@ uint32 Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
     return 0;
 }
 
+/// Rolls Living Elements' loot and stores it: the main helping, which takes the element of the zone the player stands
+/// in, or a Transmutation Master's extra one, smaller and random wherever he is.
+static void StoreLivingElements(Player& player, bool extra)
+{
+    Loot loot(NULL);
+    loot.FillLoot(LivingElements::SPELL, LootTemplates_Spell, &player, true);
+    uint32 const zone = player.GetTerrain()->GetZoneId(player.Where().X(), player.Where().Y(), player.Where().Z());
+    uint32 const element = extra ? 0 : LivingElements::ElementOfZone(zone);
+    for (LootItem& item : loot.items)
+    {
+        if (element)
+        {
+            item.itemid = element;
+        }
+        if (extra)
+        {
+            item.count = urand(4, 8);                       // the main helping is 14 to 16
+        }
+    }
+    player.AutoStoreLoot(loot);
+}
+
 /**
  * @brief Handles item-creation effects and related special target cleanup.
  *
@@ -564,7 +588,7 @@ void Spell::EffectCreateItem2(SpellEffectEntry const* effect)
     uint32 item_id = effect->EffectItemType;
 
     uint32 const held = item_id ? player->GetInventoryMgr().GetItemCount(item_id) : 0;
-    uint32 batches = 1;                                     // a mastery's extra gives the loot once more
+    uint32 batches = 1;                                     // a mastery's extra gives loot once more
     if (item_id)
     {
         batches = DoCreateItem(effect, item_id);
@@ -587,7 +611,14 @@ void Spell::EffectCreateItem2(SpellEffectEntry const* effect)
         // create some random items
         for (uint32 i = 0; i < batches; ++i)
         {
-            player->AutoStoreLoot(NULL, m_spellInfo->ID, LootTemplates_Spell);
+            if (m_spellInfo->ID == LivingElements::SPELL)   // its element goes by the zone
+            {
+                StoreLivingElements(*player, i != 0);
+            }
+            else
+            {
+                player->AutoStoreLoot(NULL, m_spellInfo->ID, LootTemplates_Spell);
+            }
         }
 
         // a craft that names no item has had no skill-up from DoCreateItem
