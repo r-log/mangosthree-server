@@ -36,6 +36,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "spells/data/SpellMgr.h"
 
 /**
  * @brief Handle talent learning (CMSG_LEARN_TALENT)
@@ -189,7 +190,8 @@ void SkillHandlers::HandleTalentWipeConfirm(WorldSession& session, WorldPacket& 
  * @brief Handle skill unlearning (CMSG_UNLEARN_SKILL)
  * @param recv_data World packet containing skill_id
  *
- * Player abandons a profession or secondary skill.
+ * Player abandons a primary profession, the only skills the client offers to unlearn; a packet
+ * naming any other skill is ignored.
  * Sets skill level and maximum to 0, effectively removing it.
  *
  * @warning This action is permanent and removes all skill progress
@@ -199,6 +201,11 @@ void SkillHandlers::HandleUnlearnSkill(WorldSession& session, WorldPacket& recv_
 {
     uint32 skill_id;
     recv_data >> skill_id;
+    if (!IsPrimaryProfessionSkill(skill_id))
+    {
+        return;
+    }
+
     session.GetPlayer()->SetSkill(skill_id, 0, 0);
 }
 
