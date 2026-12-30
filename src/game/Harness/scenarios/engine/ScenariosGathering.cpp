@@ -127,13 +127,14 @@ namespace Harness
             }
 
             /// A dead, looted creature of `entry` beside the players, ready to be skinned.
-            bool Corpse(uint32 entry, uint32 level)
+            bool Corpse(ObjectGuid killer, uint32 entry, uint32 level)
             {
                 Creature* c = SpawnTarget(entry, level, GP.x + 2.0f, GP.y, Ground(GP.x + 2.0f, GP.y, GP.z), 3.14f);
                 if (!c)
                 {
                     return false;
                 }
+                c->SetLootRecipient(sPlayerRegistry.Find(killer));   // only who killed it may loot it
                 c->SetDeathState(JUST_DIED);
                 c->lootForBody = true;
                 c->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SKINNABLE);
@@ -491,7 +492,7 @@ namespace Harness
             void Prepare() override
             {
                 m_who = Gatherer(85, kSkinningSpell, kSkinningKnife, SKILL_SKINNING, 489);
-                if (!m_who || !Corpse(kDarkwoodLurker, 85))
+                if (!m_who || !Corpse(m_who, kDarkwoodLurker, 85))
                 {
                     Done("needed=INVALID(spawn failed)");
                     return;
@@ -531,7 +532,7 @@ namespace Harness
             void Prepare() override
             {
                 m_who = Gatherer(81, kSkinningSpell, kSkinningKnife, SKILL_SKINNING, 490);
-                if (!m_who || !Corpse(kDarkwoodLurker, 85))
+                if (!m_who || !Corpse(m_who, kDarkwoodLurker, 85))
                 {
                     Done("skinned=INVALID(spawn failed)");
                     return;
