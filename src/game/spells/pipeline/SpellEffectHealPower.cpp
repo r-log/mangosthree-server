@@ -442,13 +442,14 @@ void Spell::EffectHealthLeech(SpellEffectEntry const* effect)
  *
  * @param effect The effect index creating the item.
  * @param itemtype The item entry to create.
+ * @return How many times over the craft's amount was stored (1, or more by a mastery's extra); 0 when nothing was.
  */
-void Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
+uint32 Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
 {
     Player* player = unitTarget ? unitTarget->ToPlayer() : NULL;
     if (!player)
     {
-        return;
+        return 0;
     }
 
     uint32 newitemid = itemtype;
@@ -456,7 +457,7 @@ void Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
     if (!pProto)
     {
         player->SendEquipError(EQUIP_ERR_ITEM_NOT_FOUND, NULL, NULL);
-        return;
+        return 0;
     }
 
     uint32 num_to_add = damage;
@@ -503,12 +504,12 @@ void Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
             // ignore mana gem case (next effect will recharge existing example)
             if (effect->EffectIndex == EFFECT_INDEX_0 && m_spellInfo->GetSpellEffectIdByIndex(EFFECT_INDEX_1) == SPELL_EFFECT_DUMMY )
             {
-                return;
+                return 0;
             }
 
             // if not created by another reason from full inventory or unique items amount limitation
             player->SendEquipError(msg, NULL, NULL, newitemid);
-            return;
+            return 0;
         }
     }
 
@@ -521,7 +522,7 @@ void Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
         if (!pItem)
         {
             player->SendEquipError(EQUIP_ERR_ITEM_NOT_FOUND, NULL, NULL);
-            return;
+            return 0;
         }
 
         // set the "Crafted by ..." property of the item
@@ -535,7 +536,10 @@ void Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
 
         // we succeeded in creating at least one item, so a levelup is possible
         player->UpdateCraftSkill(m_spellInfo->ID);
+        return items_count;
     }
+
+    return 0;
 }
 
 /**
@@ -559,9 +563,11 @@ void Spell::EffectCreateItem2(SpellEffectEntry const* effect)
     // explicit item (possible fake)
     uint32 item_id = effect->EffectItemType;
 
+    uint32 const held = item_id ? player->GetInventoryMgr().GetItemCount(item_id) : 0;
+    uint32 batches = 1;                                     // a mastery's extra gives the loot once more
     if (item_id)
     {
-        DoCreateItem(effect, item_id);
+        batches = DoCreateItem(effect, item_id);
     }
 
     // not explicit loot (with fake item drop if need)
@@ -569,18 +575,20 @@ void Spell::EffectCreateItem2(SpellEffectEntry const* effect)
     {
         if (item_id)
         {
-            if (!player->GetInventoryMgr().HasItemCount(item_id, 1))
+            // the named item only stands for the loot: all of what was just made of it goes again
+            uint32 const made = player->GetInventoryMgr().GetItemCount(item_id) - held;
+            if (!made)
             {
                 return;
             }
-
-            // remove reagent
-            uint32 count = 1;
-            player->DestroyItemCount(item_id, count, true);
+            player->DestroyItemCount(item_id, made, true);
         }
 
         // create some random items
-        player->AutoStoreLoot(NULL, m_spellInfo->ID, LootTemplates_Spell);
+        for (uint32 i = 0; i < batches; ++i)
+        {
+            player->AutoStoreLoot(NULL, m_spellInfo->ID, LootTemplates_Spell);
+        }
 
         // a craft that names no item has had no skill-up from DoCreateItem
         if (!item_id)

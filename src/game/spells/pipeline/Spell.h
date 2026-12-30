@@ -456,7 +456,7 @@ class Spell
         uint32 getState() const { return m_spellState; }
         void setState(uint32 state) { m_spellState = state; }
 
-        void DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype);
+        uint32 DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype);
 
         /// Classifies the targets for the spell go into `targets`: a unit no effect applies to is an
         /// immune miss, and the effects of the hit units join the mask of those that must stay alive,
