@@ -454,9 +454,17 @@ uint32 Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
         return 0;
     }
 
-    // a jewelcrafter's cut of an uncommon gem sometimes comes out perfect
-    uint32 const perfect = RollPerfectItem(m_spellInfo->ID);
-    uint32 newitemid = perfect ? perfect : itemtype;
+    // a jewelcrafter's cut of an uncommon gem sometimes comes out perfect; without room for that one it is the plain
+    // cut, whose room was checked before the cast
+    uint32 newitemid = itemtype;
+    if (uint32 const perfect = RollPerfectItem(m_spellInfo->ID))
+    {
+        ItemPosCountVec room;
+        if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, room, perfect, 1) == EQUIP_ERR_OK)
+        {
+            newitemid = perfect;
+        }
+    }
     ItemPrototype const* pProto = ObjectMgr::GetItemPrototype(newitemid);
     if (!pProto)
     {

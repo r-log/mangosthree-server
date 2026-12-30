@@ -312,6 +312,76 @@ namespace Harness
             uint32 m_plain = 0;
         };
 
+        /// 4569: with every slot taken and room only on the stack of the plain cut, every cut gives the plain gem; a
+        /// perfect one, which would find no room, is not rolled away with the stone.
+        class PerfectGemNeedsRoom : public GemsScenario
+        {
+        public:
+            PerfectGemNeedsRoom() : GemsScenario("jewelcrafting-perfect-gem-full-bags", 4569) {}
+
+            static const uint32 kCuts = 19;                 // a stack of the plain cut holds 20
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                if (!p || !Give(*p, kJasper, 20) || !Give(*p, kJaggedJasper, 1))
+                {
+                    Done({}, "kept=INVALID(spawn or store failed)");
+                    return;
+                }
+                while (Give(*p, 2853, 1))                   // Copper Bracers, one to a slot
+                {
+                }
+                m_player = p->GetObjectGuid();
+                Cut();
+                At(6000, [this]() { Next(); });
+                At(12000, [this]() { Next(); });
+                At(18000, [this]()
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    Count(p);
+                    Done({ m_player }, Judge("kept", m_plain == 3 * kCuts && !m_perfect,
+                                             "plain " + Num(m_plain) + " of " + Num(3 * kCuts) + ", perfect " + Num(m_perfect)));
+                });
+            }
+
+        private:
+            void Cut()
+            {
+                Player* p = sPlayerRegistry.Find(m_player);
+                for (uint32 i = 0; p && i < kCuts; ++i)
+                {
+                    p->CastSpell(p, kCutJaggedJasper, true);
+                }
+            }
+
+            void Count(Player* p)
+            {
+                if (p)
+                {
+                    m_plain += Held(*p, kJaggedJasper) - 1;
+                    m_perfect += Held(*p, kPerfectJaggedJasper);
+                }
+            }
+
+            /// Counts the cuts, puts both stacks back as they began and cuts again.
+            void Next()
+            {
+                Player* p = sPlayerRegistry.Find(m_player);
+                Count(p);
+                if (p)
+                {
+                    p->DestroyItemCount(kJaggedJasper, Held(*p, kJaggedJasper) - 1, true);
+                    Give(*p, kJasper, 20 - Held(*p, kJasper));
+                    Cut();
+                }
+            }
+
+            ObjectGuid m_player;
+            uint32 m_plain = 0;
+            uint32 m_perfect = 0;
+        };
+
         /// 4562: the client's Prospecting and Milling casts open the loot of the ore and of the herb; closing it
         /// takes five of each and gives gems and pigments.
         class ProspectAndMill : public GemsScenario
@@ -350,7 +420,8 @@ namespace Harness
                     {
                         gems += Held(*p, gem);
                     }
-                    m_prospected = Judge("prospected", opened && Held(*p, kObsidium) == 15 && gems > 0,
+                    // about one prospect in five holds no gem: how many come is judged by 4563
+                    m_prospected = Judge("prospected", opened && Held(*p, kObsidium) == 15,
                                          "ore " + Num(Held(*p, kObsidium)) + ", gems " + Num(gems) + ", answer " +
                                          Num(m_failure));
                     m_herb = herb->GetObjectGuid();
@@ -701,6 +772,7 @@ namespace Harness
     {
         r.Register(new GemCut());
         r.Register(new PerfectGem());
+        r.Register(new PerfectGemNeedsRoom());
         r.Register(new ProspectAndMill());
         r.Register(new LootAmounts());
         r.Register(new TrainerRows());
