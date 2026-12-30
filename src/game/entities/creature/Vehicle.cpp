@@ -92,7 +92,6 @@ VehicleInfo::VehicleInfo(Unit* owner, VehicleEntry const* vehicleEntry, uint32 o
     m_isInitialized(false),
     m_owner(owner),
     m_lastPose(owner->Where()),
-    m_updatePositionsTimer(500),
     m_positionsStale(false)
 {
     MANGOS_ASSERT(vehicleEntry);
@@ -232,6 +231,11 @@ void VehicleInfo::BoardPassenger(WorldObject* passenger, Geometry::Placement con
 
     // The passenger needs fast access to transportInfo
     passenger->SetTransportInfo(transportInfo);
+
+    if (m_owner->IsInWorld())
+    {
+        m_owner->GetMap()->AddCarrier(m_owner->GetObjectGuid());
+    }
 }
 
 void VehicleInfo::UnBoardPassenger(WorldObject* passenger)
@@ -254,6 +258,11 @@ void VehicleInfo::UnBoardPassenger(WorldObject* passenger)
     m_passengers.erase(itr);
     passenger->SetTransportInfo(NULL);
 
+    if (m_passengers.empty() && m_owner->IsInWorld())
+    {
+        m_owner->GetMap()->RemoveCarrier(m_owner->GetObjectGuid());
+    }
+
     if (!passenger->IsInWorld())
     {
         // No live map to relocate through (a teardown).
@@ -263,7 +272,7 @@ void VehicleInfo::UnBoardPassenger(WorldObject* passenger)
         return;
     }
 
-    // The placement may be up to one refresh behind the seat.
+    // The placement may not yet follow a seat pose or a vehicle move of this tick.
     UpdateGlobalPositionOf(passenger, seatPose.X(), seatPose.Y(), seatPose.Z(), seatPose.Facing());
 }
 
@@ -308,7 +317,7 @@ void TransportInfo::SetSeatPose(Geometry::Placement const& seatPose)
     m_seatPose.Resize(m_owner->Where().Extent());
 
     // The passenger's placement is its world position and is not written here: this can run
-    // inside a grid visit, where a cell change is unsafe. The vehicle's Update writes it.
+    // inside a grid visit, where a cell change is unsafe. The map writes it after its walk.
     m_transport->MarkPositionsStale();
 
     // The create block a LATER observer receives carries this offset, so a rider that moved
@@ -385,8 +394,8 @@ void VehicleInfo::Board(Unit* passenger, uint8 seat)
     // No ONTRANSPORT bit in 4.3.4: the transport guid in the movement block IS the flag.
     passenger->SetTransportStatus(m_owner->GetObjectGuid(), lx, ly, lz, lo, 0, seat);
 
-    // Write the rider's world position and grid cell now: a vehicle that stands still refreshes
-    // them only when a seat pose changes.
+    // Write the rider's world position and grid cell now, for the callbacks below and whoever reads them
+    // before the map's next refresh.
     if (passenger->IsInWorld() && m_owner->IsInWorld())
     {
         UpdateGlobalPositionOf(passenger, lx, ly, lz, lo);
@@ -723,27 +732,19 @@ void VehicleInfo::MarkPositionsStale()
     m_positionsStale = true;
 }
 
-void VehicleInfo::Update(uint32 diff)
+void VehicleInfo::RefreshRiders()
 {
-    if (m_positionsStale)
+    // A boarded vehicle's riders are written with its own seat, by the outermost carrier.
+    if (m_owner->IsBoarded())
+    {
+        return;
+    }
+
+    Geometry::Placement const& at = m_owner->Where();
+    if (m_positionsStale || at.X() != m_lastPose.X() || at.Y() != m_lastPose.Y() || at.Z() != m_lastPose.Z() ||
+            at.Facing() != m_lastPose.Facing())
     {
         UpdateGlobalPositions();
-        m_updatePositionsTimer = 500;
-    }
-    else if (m_updatePositionsTimer < diff)
-    {
-        if ((m_owner->Where().Pos() - m_lastPose.Pos()).magnitude() > 1.0f ||
-                Geometry::Placement::NormalizeOrientation(
-                    m_owner->Where().Facing() - m_lastPose.Facing()) > 0.01f)
-        {
-            UpdateGlobalPositions();
-        }
-
-        m_updatePositionsTimer = 500;
-    }
-    else
-    {
-        m_updatePositionsTimer -= diff;
     }
 }
 

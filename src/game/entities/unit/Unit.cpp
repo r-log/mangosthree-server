@@ -418,16 +418,10 @@ void Unit::Update(uint32 update_diff, uint32 p_time)
 
     if (IsVehicle())
     {
-        // Initialize vehicle if not done
+        // Initialize vehicle if not done. The riders' positions are the map's to write, after its walk.
         if (IsAlive() && !m_vehicleInfo->IsInitialized())
         {
             m_vehicleInfo->Initialize();
-        }
-
-        // Update passenger positions if we are the first vehicle
-        if (!IsBoarded())
-        {
-            m_vehicleInfo->Update(update_diff);
         }
     }
 

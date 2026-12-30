@@ -71,8 +71,8 @@ class TransportInfo
         explicit TransportInfo(WorldObject* owner, VehicleInfo* transport,
                                Geometry::Placement const& seatPose, uint8 seat);
 
-        /// The passenger's own placement stays its world position: the vehicle's Update
-        /// writes it from this pose.
+        /// The passenger's own placement stays its world position: the map writes it from
+        /// this pose after its walk.
         void SetSeatPose(Geometry::Placement const& seatPose);
         void SetTransportSeat(uint8 seat) { m_seat = seat; }
 
@@ -124,10 +124,11 @@ class VehicleInfo
         bool HasOnBoard(WorldObject const* passenger) const;
 
         /// Drag the passengers' world positions along with the vehicle. ONLY VEHICLES
-        /// COMPOSE, and this is the one place it happens.
-        void Update(uint32 diff);
+        /// COMPOSE, and this is the one place it happens. Writes when the vehicle's pose or a seat pose
+        /// differs from the last write; a boarded vehicle leaves it to its carrier.
+        void RefreshRiders();
         void UpdateGlobalPositions();
-        /// A seat pose changed: the outermost carrier's next Update rewrites the positions.
+        /// A seat pose changed: the outermost carrier's next refresh rewrites the positions.
         void MarkPositionsStale();
 
         VehicleEntry const* GetVehicleEntry() const { return m_vehicleEntry; }
@@ -198,8 +199,7 @@ class VehicleInfo
         PassengerMap m_passengers;                          ///< Passengers and their seat information
 
         Geometry::Placement m_lastPose;                     ///< Pose the last global update ran at
-        uint32 m_updatePositionsTimer;                      ///< Triggers the global position updates
-        bool m_positionsStale;                              ///< A seat pose changed since the last update
+        bool m_positionsStale;                              ///< A seat pose changed since the last write
 };
 
 #endif

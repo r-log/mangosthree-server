@@ -224,6 +224,9 @@ class Map : public GridRefManager<NGridType>
         void ForceLoadGrid(float x, float y);
         void LoadGrid(const Cell& cell, bool no_unload = false);
         bool UnloadGrid(const uint32& x, const uint32& y, bool pForce);
+        /// A vehicle of this map took its first rider, or lost its last: its riders are written after each walk.
+        void AddCarrier(ObjectGuid vehicle) { m_carriers.insert(vehicle); }
+        void RemoveCarrier(ObjectGuid vehicle) { m_carriers.erase(vehicle); }
         virtual void UnloadAll(bool pForce);
 
         /// Restarts the terrain caches' reclaim passes: the harness's pin (P0-D), called
@@ -560,6 +563,10 @@ class Map : public GridRefManager<NGridType>
         typedef std::set<WorldObject*, ObjectGuidPointerLess> RemoveList;
         static_assert(std::is_same<Map::RemoveList::key_compare, ObjectGuidPointerLess>::value, "the map's remove list walks by guid (P0-D)");
         RemoveList i_objectsToRemove;
+
+        GuidSet m_carriers;                                 ///< Vehicles of this map with riders
+        /// Writes the riders' world positions of every carrier that moved.
+        void RefreshRiders();
 
         typedef std::multimap<time_t, DbScriptStep> ScriptScheduleMap;
         ScriptScheduleMap m_scriptSchedule;
