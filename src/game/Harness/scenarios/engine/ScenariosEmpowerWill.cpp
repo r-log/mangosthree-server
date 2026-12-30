@@ -42,7 +42,7 @@ namespace Harness
     {
         /**
          * S4152 `engine-empower-will-charmed-ally`: the player summons a Spirestone Warlord (9216) and a Firegut Ogre
-         * Mage (7034) of its faction. He casts Dominate Mind (7645) on the mage, which turns it against the Warlord,
+         * Mage (7034) of its faction. He casts Dominate Mind (14515) on the mage, which turns it against the Warlord,
          * and the Camel casts Polymorph (118) on him; the Warlord then casts Empower Will (16171).
          *
          * `dispel`: `charmed=<the mage was charmed>,freed=<it holds no charm after the dispel>,enemy=<the player still
@@ -103,7 +103,7 @@ namespace Harness
         private:
             static constexpr uint32 kWarlord = 9216;
             static constexpr uint32 kOgreMage = 7034;
-            static constexpr uint32 kDominateMind = 7645;
+            static constexpr uint32 kDominateMind = 14515;
             static constexpr uint32 kPolymorph = 118;
             static constexpr uint32 kEmpowerWill = 16171;
 
