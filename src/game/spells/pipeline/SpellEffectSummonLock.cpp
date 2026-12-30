@@ -1119,10 +1119,10 @@ bool Spell::DoSummonPet(SpellEffectEntry const* effect)
         // a pet on a timer is made afresh: nothing of it is saved, and nothing saved is brought back as it
         if (m_duration <= 0 && spawnCreature->LoadPetFromDB(casterPlayer, pet_entry))
         {
-            // Summon in dest location
+            // Summon in dest location. LoadPetFromDB has added the pet to the map, so it is moved through the map.
             if (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION)
             {
-                spawnCreature->Place().MoveTo(m_targets.m_destX, m_targets.m_destY, m_targets.m_destZ, -m_caster->Where().Facing());
+                spawnCreature->NearTeleportTo(m_targets.m_destX, m_targets.m_destY, m_targets.m_destZ, -m_caster->Where().Facing());
             }
 
             // a pet of a spell that names one for the Assist stance comes back in it, on the bar too, and attacks
