@@ -34,6 +34,7 @@
 #include "data/hooks/GameConfig.h"
 #include "persistence/world/economy/LootDataRepository.h"
 #include "spells/data/SpellMgr.h"
+#include "data/stores/FishingRules.h"
 #include "data/stores/GameObjectTemplateStore.h"
 
 #include <iterator>
@@ -827,6 +828,10 @@ void LoadLootTemplates_Fishing()
             {
                 ids_set.erase(areaEntry->ID);
             }
+        if (AreaTableEntry const* areaEntry = sAreaStore.LookupEntry(i))
+        {
+            ids_set.erase(FishingRules::kSeaList + areaEntry->ID);     // the list of the area's sea water
+        }
     }
 
     // by default (look config options) fishing at fail provide junk loot, entry 0 use for store this loot

@@ -2920,6 +2920,9 @@ class Player : public Unit
         // Written by the quest load and the quest reward; read by the talent-point calculation.
         uint32 m_questRewardTalentCount;
 
+        /// Catches since the fishing skill last rose; not saved, so a new login counts from none.
+        uint32 m_fishingCatches = 0;
+
         // Social
         PlayerSocial* m_social; // Player social data
 

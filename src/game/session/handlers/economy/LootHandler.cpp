@@ -130,6 +130,8 @@ void WorldSession::DoLootRelease(ObjectGuid lguid)
                 go->AddUse();
                 if (go->GetUseCount() >= go->GetGOInfo()->fishinghole.maxSuccessOpens)
                 {
+                    // whoever takes the last catch used the pool up: a pick for the gatherers' rule
+                    NoteGatheringPick(*go, player->GetObjectGuid());
                     go->SetLootState(GO_JUST_DEACTIVATED);
                 }
                 else

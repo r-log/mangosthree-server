@@ -33,6 +33,7 @@
 #include "data/hooks/GameConfig.h"
 #include "entities/object/UpdateMask.h"
 #include "economy/SkillDiscovery.h"
+#include "data/stores/FishingRules.h"
 #include "data/world/QuestDef.h"
 #include "maps/grid/GridNotifiersImpl.h"
 #include "data/world/ObjectMgr.h"
@@ -729,12 +730,22 @@ bool Player::UpdateFishingSkill()
     DEBUG_LOG("UpdateFishingSkill");
 
     uint32 SkillValue = GetPureSkillValue(SKILL_FISHING);
+    if (!SkillValue || SkillValue >= GetPureMaxSkillValue(SKILL_FISHING))
+    {
+        return false;
+    }
 
-    int32 chance = SkillValue < 75 ? 100 : 2500 / (SkillValue - 50);
+    // every catch counts towards the next point, and the last one allowed always brings it
+    FishingRules::SkillUp const up = FishingRules::SkillUpAt(SkillValue);
+    if (++m_fishingCatches < up.atMost && rand_norm_f() >= up.chance)
+    {
+        return false;
+    }
+    m_fishingCatches = 0;
 
     uint32 gathering_skill_gain = sGameConfig.getConfig(CONFIG_UINT32_SKILL_GAIN_GATHERING);
 
-    return UpdateSkillPro(SKILL_FISHING, chance * 10, gathering_skill_gain);
+    return UpdateSkillPro(SKILL_FISHING, 1000, gathering_skill_gain);
 }
 
 /**

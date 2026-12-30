@@ -30,6 +30,7 @@
 #include "entities/player/inventory/InventoryNotices.h"
 #include "data/hooks/GameConfig.h"
 #include "entities/object/UpdateMask.h"
+#include "data/stores/FishingRules.h"
 #include "data/world/QuestDef.h"
 #include "maps/InstanceData.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -167,15 +168,25 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
                         loot->FillLoot(0, LootTemplates_Fishing, this, true);
                         break;
                     case LOOT_FISHING:
+                    {
                         uint32 zone, subzone;
                         go->GetTerrain()->GetZoneAndAreaId(zone, subzone, go->Where().X(), go->Where().Y(), go->Where().Z());
-                        // if subzone loot exist use it
-                        if (!loot->FillLoot(subzone, LootTemplates_Fishing, this, true, (subzone != zone)) && subzone != zone)
-                            // else use zone loot (if zone diff. from subzone, must exist in like case)
+                        // the area's list, else the zone's; in the sea, each one's sea list comes before it
+                        bool const atSea = go->GetTerrain()->getLiquidStatus(go->Where().X(), go->Where().Y(),
+                                               go->Where().Z(), MAP_LIQUID_TYPE_OCEAN) != LIQUID_MAP_NO_WATER;
+                        uint32 const sea = atSea ? FishingRules::kSeaList : 0;
+                        uint32 list = zone;
+                        for (uint32 const candidate : { subzone + sea, subzone, zone + sea })
                         {
-                            loot->FillLoot(zone, LootTemplates_Fishing, this, true);
+                            if (LootTemplates_Fishing.HaveLootFor(candidate))
+                            {
+                                list = candidate;
+                                break;
+                            }
                         }
+                        loot->FillLoot(list, LootTemplates_Fishing, this, true);
                         break;
+                    }
                     default:
                         if (!lootid)
                         {

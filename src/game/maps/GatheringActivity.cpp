@@ -86,6 +86,10 @@ void GatheringActivity::AddPick(uint64 player, uint32 zone, uint32 skill, time_t
 
 uint32 GatheringSkillOf(GameObjectInfo const& info)
 {
+    if (info.type == GAMEOBJECT_TYPE_FISHINGHOLE)
+    {
+        return SKILL_FISHING;
+    }
     if (info.type != GAMEOBJECT_TYPE_CHEST)
     {
         return 0;

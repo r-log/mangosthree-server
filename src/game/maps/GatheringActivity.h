@@ -40,9 +40,10 @@ struct GameObjectInfo;
 /**
  * @brief Who gathers steadily on a map, so that nodes come back sooner while many do.
  *
- * A pick is a vein or herb a player emptied. A player counts for a zone and a profession while he is in the zone and
- * has at least Rule::minPicks picks of it there in the last Rule::window seconds, the first of those at least
- * Rule::sustain seconds old. Every map holds its own and only its own thread touches it, so there is no lock.
+ * A pick is a vein or herb a player emptied, or a fishing pool he took the last catch of. A player counts for a zone
+ * and a profession while he is in the zone and has at least Rule::minPicks picks of it there in the last Rule::window
+ * seconds, the first of those at least Rule::sustain seconds old. Every map holds its own and only its own thread
+ * touches it, so there is no lock.
  * A player's picks older than the window are dropped, and no more than kPicksKept are held for him.
  */
 class GatheringActivity
@@ -104,13 +105,13 @@ class GatheringActivity
         time_t m_swept = 0;
 };
 
-/// The gathering skill (mining or herbalism) a game object's lock asks for; 0 when it is no node.
+/// The gathering skill a game object stands for: mining or herbalism as its lock asks, fishing for a pool; 0 else.
 uint32 GatheringSkillOf(GameObjectInfo const& info);
 
 /// The rule as mangosd.conf sets it.
 GatheringActivity::Rule GatheringRuleFromConfig();
 
-/// Records a pick when `node` is a vein or herb; call as the player releases it emptied.
+/// Records a pick when `node` is a vein, herb or pool; call as the player releases it emptied.
 void NoteGatheringPick(GameObject const& node, ObjectGuid player);
 
 /// The shortened respawn delay of a node just taken, whose own is `normal` seconds; 0 when it stays as it is.

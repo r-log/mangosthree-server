@@ -1690,9 +1690,9 @@ LFG.CallToArms.MinQueued = 1
 #         Default: 1
 #
 #    Gathering.CrowdRespawn
-#        Veins and herbs of a zone come back sooner while many players gather there steadily. A player counts for a
-#        zone and a profession while he is in the zone and has emptied at least Picks nodes of it there in the last
-#        Window seconds, the first of them at least Sustain seconds ago. With more than NormalPlayers such players a
+#        Veins, herbs and fishing pools of a zone come back sooner while many players gather there steadily. A player
+#        counts for a zone and a profession while he is in the zone and has emptied at least Picks of them there in the
+#        last Window seconds, the first of them at least Sustain seconds ago. With more than NormalPlayers such players a
 #        taken node waits its own delay x NormalPlayers / players, never less than MinDelay seconds and never more
 #        than its own delay. The number of nodes up does not change.
 #        Default: 1 (on)

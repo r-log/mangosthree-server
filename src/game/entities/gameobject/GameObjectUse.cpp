@@ -29,6 +29,7 @@
 #include "Utilities/MathDefines.h"
 #include "GameObject.h"
 #include "Geometry/Quat.h"
+#include "data/stores/FishingRules.h"
 #include "data/world/QuestDef.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/PoolManager.h"
@@ -418,9 +419,7 @@ void GameObject::Use(Unit* user)
             {
                 case GO_READY:                              // ready for loot
                 {
-                    // 1) skill must be >= base_zone_skill
-                    // 2) if skill == base_zone_skill => 5% chance
-                    // 3) chance is linear dependence from (base_zone_skill-skill)
+                    // a cast never fails: below the water's no-junk skill some of the catches are junk
 
                     uint32 zone, subzone;
                     GetTerrain()->GetZoneAndAreaId(zone, subzone, Where().X(), Where().Y(), Where().Z());
@@ -438,13 +437,13 @@ void GameObject::Use(Unit* user)
                     }
 
                     int32 skill = player->GetSkillValue(SKILL_FISHING);
-                    int32 chance = skill - zone_skill + 5;
-                    int32 roll = irand(1, 100);
+                    float const chance = FishingRules::CatchChance(skill, zone_skill);
+                    float const roll = rand_norm_f();
 
-                    DEBUG_LOG("Fishing check (skill: %i zone min skill: %i chance %i roll: %i", skill, zone_skill, chance, roll);
+                    DEBUG_LOG("Fishing check (skill: %i zone row: %i chance %f roll: %f", skill, zone_skill, chance, roll);
 
                     // normal chance
-                    bool success = skill >= zone_skill && chance >= roll;
+                    bool success = roll < chance;
                     GameObject* fishingHole = NULL;
 
                     // overwrite fail in case fishhole if allowed (after 3.3.0)
