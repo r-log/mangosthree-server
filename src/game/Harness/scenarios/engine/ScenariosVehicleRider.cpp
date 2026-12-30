@@ -396,10 +396,11 @@ namespace Harness
             }
         };
 
-        /// Two wolves in turn leave the same seat of a Demolisher facing east. The first is set down a yard to the right
-        /// of the seat and the second, the first standing there, a yard to the left, both on the floor though the vehicle
-        /// is held 3 yd above it: `right=OK|BUG(yards) floor=OK|BUG(yards) | left=... floor=...`, how far each exit
-        /// spline ends from that spot, and above the floor.
+        /// Two wolves in turn leave seat 2 of a Demolisher facing east, a seat without an offset. The first is set down
+        /// 2 yd behind the middle and 2 to the right, and so is the second, the first still standing there: a seat's side
+        /// does not change. Both reach the floor though the vehicle is held 3 yd above it:
+        /// `first=OK|BUG(yards) floor=OK|BUG(yards) | second=... floor=...`, how far each exit spline ends from that
+        /// spot, and above the floor.
         class VehicleExitBeside : public Scenario
         {
         public:
@@ -411,7 +412,7 @@ namespace Harness
                 Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z) + 3.0f, 0.0f);
                 Creature* a = Spawn(RIDER_WOLF, RIDE_X + 4.0f, RIDE_Y, Ground(RIDE_X + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
                 Creature* b = Spawn(RIDER_WOLF, RIDE_X - 6.0f, RIDE_Y, Ground(RIDE_X - 6.0f, RIDE_Y, RIDE_Z), 0.0f);
-                if (!v || !a || !b) { Verdict("right=INVALID(spawn failed)"); return; }
+                if (!v || !a || !b) { Verdict("first=INVALID(spawn failed)"); return; }
                 for (Creature* c : { v, a, b })
                 {
                     Silence(c);
@@ -431,7 +432,7 @@ namespace Harness
                 At(7000, [this, gv, ga, read]()
                 {
                     Creature* v = Get(gv); Creature* a = Get(ga); if (!v || !a || !Seated(a)) { return; }
-                    *read = "right=" + LeaveTo(v, a, -1.0f);
+                    *read = "first=" + LeaveTo(v, a);
                 });
                 At(9000, [this, gv, gb, seat]()
                 {
@@ -441,8 +442,8 @@ namespace Harness
                 At(16000, [this, gv, gb, read]()
                 {
                     Creature* v = Get(gv); Creature* b = Get(gb);
-                    if (!v || !b || !Seated(b) || read->empty()) { Verdict("right=INVALID(not aboard)"); return; }
-                    Verdict(*read + " | left=" + LeaveTo(v, b, 1.0f));
+                    if (!v || !b || !Seated(b) || read->empty()) { Verdict("first=INVALID(not aboard)"); return; }
+                    Verdict(*read + " | second=" + LeaveTo(v, b));
                 });
             }
 
@@ -452,22 +453,88 @@ namespace Harness
                 return c->IsBoarded() && c->movespline->Finalized();
             }
 
-            /// Unboards `rider` and reads where its exit spline ends against the point a yard from its seat along the
-            /// vehicle's y axis, `side` -1 for its right, on the floor under the vehicle.
-            std::string LeaveTo(Creature* v, Creature* rider, float side)
+            /// Unboards `rider` and reads where its exit spline ends against the point 2 yd behind the vehicle and 2 to
+            /// its right, on the floor under the vehicle.
+            std::string LeaveTo(Creature* v, Creature* rider)
             {
-                Geometry::Placement const seat = rider->GetTransportInfo()->Seat();
-                float x, y, z, o;
-                v->GetVehicleInfo()->CalculateGlobalPositionOf(seat.X(), seat.Y(), seat.Z(), seat.Facing(), x, y, z, o);
+                const float x = v->Where().X() - 2.0f, y = v->Where().Y() - 2.0f, z = v->Where().Z();
                 v->GetVehicleInfo()->UnBoard(rider, false);
                 auto const end = rider->movespline->FinalDestination();
-                const float dx = end.x - x, dy = end.y - (y + side);
+                const float dx = end.x - x, dy = end.y - y;
                 const float off = std::sqrt(dx * dx + dy * dy);
                 const float above = end.z - Ground(end.x, end.y, z);
-                Log("exit: vehicle %.2f %.2f facing %.2f, seat %.2f %.2f, end %.2f %.2f", v->Where().X(), v->Where().Y(),
+                Log("exit: vehicle %.2f %.2f facing %.2f, wanted %.2f %.2f, end %.2f %.2f", v->Where().X(), v->Where().Y(),
                     v->Where().Facing(), x, y, end.x, end.y);
                 return Word(off, off <= 0.2f) + " floor=" + Word(above, std::fabs(above) <= 0.3f);
             }
+        };
+
+        const uint32 CARAVAN_MAMMOTH = 32212;  ///< seats 1 and 2 without an offset, nobody on them when spawned
+
+        /// Two wolves leave seats 1 and 2 of a turned mammoth at once: the one from seat 1 is set down 2 yd behind the
+        /// middle and 2 to the left, the one from seat 2 as far behind and to the right:
+        /// `left=OK|BUG(yards) | right=OK|BUG(yards)`, how far each exit spline ends from that spot. Held `up` yards
+        /// above the floor, farther than an exit looks for one, both keep the mammoth's height: each word is then OK
+        /// only if its spline also ends within 0.3 yd of that height.
+        class VehicleExitBehind : public Scenario
+        {
+        public:
+            VehicleExitBehind(char const* name, int order, float up) : Scenario(name, order), m_up(up) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* v = Spawn(CARAVAN_MAMMOTH, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z) + m_up, 2.3f);
+                Creature* a = Spawn(RIDER_WOLF, RIDE_X + 8.0f, RIDE_Y, Ground(RIDE_X + 8.0f, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* b = Spawn(RIDER_WOLF, RIDE_X - 8.0f, RIDE_Y, Ground(RIDE_X - 8.0f, RIDE_Y, RIDE_Z), 0.0f);
+                if (!v || !a || !b) { Verdict("left=INVALID(spawn failed)"); return; }
+                for (Creature* c : { v, a, b })
+                {
+                    Silence(c);
+                    Park(c);
+                }
+                const ObjectGuid gv = v->GetObjectGuid(), ga = a->GetObjectGuid(), gb = b->GetObjectGuid();
+
+                At(1000, [this, gv, ga, gb]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); Creature* b = Get(gb);
+                    if (!v || !a || !b || !v->IsVehicle()) { return; }
+                    v->GetVehicleInfo()->Board(a, 1);
+                    v->GetVehicleInfo()->Board(b, 2);
+                });
+                At(7000, [this, gv, ga, gb]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); Creature* b = Get(gb);
+                    if (!v || !a || !b || !a->IsBoarded() || !b->IsBoarded() ||
+                        a->GetTransportInfo()->GetTransportSeat() != 1 || b->GetTransportInfo()->GetTransportSeat() != 2)
+                    {
+                        Verdict("left=INVALID(not aboard)");
+                        return;
+                    }
+                    const std::string left = LeaveTo(v, a, 1.0f);
+                    Verdict("left=" + left + " | right=" + LeaveTo(v, b, -1.0f));
+                });
+            }
+
+        private:
+            /// Unboards `rider`; `side` 1 for the vehicle's left, -1 for its right.
+            std::string LeaveTo(Creature* v, Creature* rider, float side)
+            {
+                const float facing = v->Where().Facing();
+                const float fx = std::cos(facing), fy = std::sin(facing);
+                const float x = v->Where().X() - 2.0f * fx - 2.0f * side * fy;
+                const float y = v->Where().Y() - 2.0f * fy + 2.0f * side * fx;
+                v->GetVehicleInfo()->UnBoard(rider, false);
+                auto const end = rider->movespline->FinalDestination();
+                const float dx = end.x - x, dy = end.y - y;
+                const float off = std::sqrt(dx * dx + dy * dy);
+                const bool height = m_up <= 0.0f || std::fabs(end.z - v->Where().Z()) <= 0.3f;
+                Log("exit: wanted %.2f %.2f, end %.2f %.2f %.2f, vehicle height %.2f", x, y, end.x, end.y, end.z,
+                    v->Where().Z());
+                return Word(off, off <= 0.2f && height);
+            }
+
+            float m_up;
         };
 
         /// Two wolves ride a Demolisher by the ride spell, one dies, then the other leaves: `rides=OK|BUG | other=OK|BUG
@@ -745,5 +812,6 @@ namespace Harness
         r.Register(new VehicleTeleportSeated());
         r.Register(new VehicleLeaveMap());
         r.Register(new VehicleRideRefused());
+        r.Register(new VehicleExitBehind("vehicle-exit-behind-the-middle", 4161, 0.0f));
     }
 }

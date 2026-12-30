@@ -34,6 +34,7 @@
 #include "Geometry/Placement.h"
 
 #include <cmath>
+#include <cstdint>
 
 namespace VehicleSeats
 {
@@ -52,35 +53,66 @@ namespace VehicleSeats
         return Geometry::Vector3(flat.x, flat.y, delta.z);
     }
 
-    /// How far beside its seat a rider is set down.
+    /// How far out from its seat a rider is set down, when the seat has an offset.
     float const EXIT_STEP = 1.0f;
-    /// A unit standing closer than this to the right-hand spot claims it.
-    float const EXIT_SPOT_RADIUS = 0.75f;
+    /// How far behind and how far to the side of the vehicle's middle a rider of a seat without an offset is set down:
+    /// 2.83 yd at 135 degrees from the facing, as measured in a retail 4.3.4 capture.
+    float const EXIT_BACK = 2.0f;
+    float const EXIT_SIDE = 2.0f;
     /// A floor farther than this from the vehicle's height is not where a rider is set down.
     float const EXIT_FLOOR_REACH = 10.0f;
 
-    /**
-     * Where a rider leaving `seat` (a world point) is set down, for a vehicle facing `facing`: EXIT_STEP to the right
-     * of the seat, perpendicular to the facing, or to the left when `taken` says a unit stands on the right; at
-     * `height`. A spot `seen` refuses gives way to the other side, and both refused to `centre`.
-     */
-    template<class Taken, class Seen>
-    Geometry::Vector3 ExitSpot(Geometry::Vector3 const& seat, Geometry::Vector3 const& centre, float facing,
-                               float height, Taken taken, Seen seen)
+    /// Whether a rider of seat number `seat`, whose attachment point is `offsetY` to the vehicle's left, leaves to the
+    /// left: a seat off the middle line on the side it is on, else left for an odd seat and right for an even one.
+    inline bool ExitsLeft(float offsetY, uint8_t seat)
     {
-        const float side = facing - Geometry::Placement::Pi() / 2;
-        const float dx = std::cos(side) * EXIT_STEP, dy = std::sin(side) * EXIT_STEP;
-        const Geometry::Vector3 right(seat.x + dx, seat.y + dy, height);
-        const Geometry::Vector3 left(seat.x - dx, seat.y - dy, height);
+        return offsetY != 0.0f ? offsetY > 0.0f : seat % 2 != 0;
+    }
 
-        const bool rightTaken = taken(right);
-        const Geometry::Vector3& first = rightTaken ? left : right;
-        if (seen(first))
+    /// `own`, the spot on the rider's side; when `seen` refuses it, `other`; and both refused, `centre`.
+    template<class Seen>
+    Geometry::Vector3 ChooseExit(Geometry::Vector3 const& own, Geometry::Vector3 const& other,
+                                 Geometry::Vector3 const& centre, Seen seen)
+    {
+        if (seen(own))
         {
-            return first;
+            return own;
         }
-        const Geometry::Vector3& second = rightTaken ? right : left;
-        return seen(second) ? second : centre;
+        return seen(other) ? other : centre;
+    }
+
+    /**
+     * Where a rider leaving `seat` (the world point of a seat with an offset) is set down, for a vehicle facing
+     * `facing`: EXIT_STEP straight out from the seat, to the left when `left` says so, else to the right; at `height`.
+     * ChooseExit says what gives way to what. The retail capture covers seats without an offset only: this is our
+     * reading.
+     */
+    template<class Seen>
+    Geometry::Vector3 ExitSpot(Geometry::Vector3 const& seat, Geometry::Vector3 const& centre, float facing, bool left,
+                               float height, Seen seen)
+    {
+        // (-sin, cos) is the vehicle's left
+        const float step = left ? EXIT_STEP : -EXIT_STEP;
+        const float dx = -std::sin(facing) * step, dy = std::cos(facing) * step;
+        const Geometry::Vector3 own(seat.x + dx, seat.y + dy, height);
+        const Geometry::Vector3 other(seat.x - dx, seat.y - dy, height);
+        return ChooseExit(own, other, centre, seen);
+    }
+
+    /**
+     * Where a rider leaving a seat without an offset is set down, for a vehicle whose middle is `centre` and which
+     * faces `facing`: EXIT_BACK behind the middle and EXIT_SIDE to the left when `left` says so, else to the right; at
+     * `height`. ChooseExit says what gives way to what.
+     */
+    template<class Seen>
+    Geometry::Vector3 ExitSpotBehind(Geometry::Vector3 const& centre, float facing, bool left, float height, Seen seen)
+    {
+        const float fx = std::cos(facing), fy = std::sin(facing);
+        const float x = centre.x - fx * EXIT_BACK, y = centre.y - fy * EXIT_BACK;
+        const float side = left ? EXIT_SIDE : -EXIT_SIDE;
+        const Geometry::Vector3 own(x - fy * side, y + fx * side, height);
+        const Geometry::Vector3 other(x + fy * side, y - fx * side, height);
+        return ChooseExit(own, other, centre, seen);
     }
 }
 

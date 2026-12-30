@@ -57,11 +57,7 @@
 #include "entities/unit/CharmInfo.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
-#include "maps/grid/CellImpl.h"
-#include "maps/grid/GridNotifiers.h"
-#include "maps/grid/GridNotifiersImpl.h"
 
-#include <list>
 #include <optional>
 #include <vector>
 
@@ -596,9 +592,9 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
             // SMSG_PET_DISMISS_SOUND (?)
         }
 
-        // Set down beside the seat, facing as the vehicle does.
+        // Set down by the vehicle, facing as it does.
         Geometry::Placement const vehicle = WorldPose();
-        const Geometry::Vector3 spot = ExitSpotFor(passenger, seatPose, vehicle);
+        const Geometry::Vector3 spot = ExitSpotFor(passenger, seat, *seatEntry, seatPose, vehicle);
 
         Movement::MoveSplineInit init(*passenger);
         init.MoveTo(spot.x, spot.y, spot.z);
@@ -632,22 +628,33 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
     }
 }
 
-Geometry::Vector3 VehicleInfo::ExitSpotFor(Unit const* passenger, Geometry::Placement const& seatPose,
+Geometry::Vector3 VehicleInfo::ExitSpotFor(Unit const* passenger, uint8 seat, VehicleSeatEntry const& seatEntry,
+                                           Geometry::Placement const& seatPose,
                                            Geometry::Placement const& vehicle) const
 {
-    float x, y, z, o;
-    CalculateGlobalPositionOf(seatPose.X(), seatPose.Y(), seatPose.Z(), seatPose.Facing(), x, y, z, o);
-
     // A wall is judged from the outermost vehicle, which is the one standing on the ground.
     WorldObject const* ground = m_owner;
     while (ground->IsBoarded())
     {
         ground = ground->GetTransportInfo()->GetTransport();
     }
+    auto const seen = [ground](Geometry::Vector3 const& at) { return HasLineOfSight(*ground, at); };
+    const bool left = VehicleSeats::ExitsLeft(seatEntry.AttachmentOffset_1, seat);
 
-    Geometry::Vector3 spot = VehicleSeats::ExitSpot(Geometry::Vector3(x, y, z), vehicle.Pos(), vehicle.Facing(), vehicle.Z(),
-        [this, passenger](Geometry::Vector3 const& at) { return IsSpotTaken(passenger, at); },
-        [ground](Geometry::Vector3 const& at) { return HasLineOfSight(*ground, at); });
+    Geometry::Vector3 spot;
+    if (seatEntry.AttachmentOffset_0 == 0.0f && seatEntry.AttachmentOffset_1 == 0.0f &&
+        seatEntry.AttachmentOffset_2 == 0.0f)
+    {
+        // A seat at the vehicle's middle: behind it, on the seat's own side.
+        spot = VehicleSeats::ExitSpotBehind(vehicle.Pos(), vehicle.Facing(), left, vehicle.Z(), seen);
+    }
+    else
+    {
+        float x, y, z, o;
+        CalculateGlobalPositionOf(seatPose.X(), seatPose.Y(), seatPose.Z(), seatPose.Facing(), x, y, z, o);
+        spot = VehicleSeats::ExitSpot(Geometry::Vector3(x, y, z), vehicle.Pos(), vehicle.Facing(), left, vehicle.Z(),
+                                      seen);
+    }
 
     // Down to the floor at that spot; over no floor (a flyer) the vehicle's height stays.
     if (std::optional<float> const floor = ground->GetMap()->FloorNear(passenger->GetPhaseMask(), spot.x, spot.y,
@@ -656,33 +663,6 @@ Geometry::Vector3 VehicleInfo::ExitSpotFor(Unit const* passenger, Geometry::Plac
         spot.z = *floor;
     }
     return spot;
-}
-
-bool VehicleInfo::IsSpotTaken(Unit const* passenger, Geometry::Vector3 const& spot) const
-{
-    const float range = m_owner->Where().CentreDistanceTo(spot) + VehicleSeats::EXIT_SPOT_RADIUS;
-
-    std::list<Unit*> nearby;
-    MaNGOS::AnyUnitInObjectRangeCheck check(m_owner, range);
-    MaNGOS::UnitListSearcher<MaNGOS::AnyUnitInObjectRangeCheck> searcher(nearby, check);
-    Cell::VisitAllObjects(m_owner, searcher, range);
-
-    for (Unit* unit : nearby)
-    {
-        // Riders are not standing there, and neither is what carries this vehicle.
-        if (unit == passenger || unit == m_owner || unit->IsBoarded() ||
-            (unit->IsVehicle() && unit->GetVehicleInfo()->HasOnBoard(m_owner)))
-        {
-            continue;
-        }
-
-        const float dx = unit->Where().X() - spot.x, dy = unit->Where().Y() - spot.y;
-        if (dx * dx + dy * dy < VehicleSeats::EXIT_SPOT_RADIUS * VehicleSeats::EXIT_SPOT_RADIUS)
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 /*
