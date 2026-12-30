@@ -286,8 +286,9 @@ namespace Harness
 
     namespace
     {
-        /// Two wolves given a database spawn in memory at one place. The first is made active and the second is taken
-        /// off the active list, which it was never on: `lock=OK|BUG`, BUG when that gave back the first one's grid lock.
+        /// Two wolves, made inactive, are given a database spawn in memory at one place, and the harness's own unload
+        /// lock is lifted from its grid. The first is made active again and the second, which is not on the active list,
+        /// is taken off it: `lock=OK|BUG`, BUG when that gave back the first one's grid lock.
         /// The first is moved two grids away and made inactive: `count=OK|BUG`, BUG while that grid still counts it.
         class ActiveObjectLeavesNoLockOrCount : public Scenario
         {
@@ -309,6 +310,9 @@ namespace Harness
                 }
                 Silence(first);
                 Silence(second);
+                // before they have spawn data, so that no grid lock is counted for them yet
+                first->SetActiveObjectState(false);
+                second->SetActiveObjectState(false);
                 ObjectGuid const a = first->GetObjectGuid(), b = second->GetObjectGuid();
                 At(500, [this, a, b]()
                 {
@@ -323,10 +327,15 @@ namespace Harness
                     }
                     GridPair const home = MaNGOS::ComputeGridPair(one->Spawn().X(), one->Spawn().Y());
 
+                    // only the active creatures' own count may hold the grid while it is read
+                    GetMap()->SetUnloadLock(home, false);
+                    bool const bare = !GetMap()->GetUnloadLock(home);
                     one->SetActiveObjectState(true);
                     bool const locked = GetMap()->GetUnloadLock(home);
                     GetMap()->RemoveFromActive(other);
-                    std::string read = !locked ? "lock=INVALID" : (GetMap()->GetUnloadLock(home) ? "lock=OK" : "lock=BUG");
+                    std::string read = !bare || !locked ? "lock=INVALID"
+                                                        : (GetMap()->GetUnloadLock(home) ? "lock=OK" : "lock=BUG");
+                    GetMap()->SetUnloadLock(home, true);
 
                     float const x = HOME_X + 2.0f * SIZE_OF_GRIDS, y = HOME_Y;
                     Load(x, y);
