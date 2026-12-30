@@ -37,7 +37,6 @@
 #include "combat/SpellBonus.h"
 #include "combat/WeaponDamage.h"
 #include "entities/player/Player.h"
-#include "entities/player/inventory/InventoryMgr.h"
 #include "entities/creature/Pet.h"
 #include "entities/creature/Creature.h"
 #include "entities/item/Item.h"
@@ -1022,7 +1021,6 @@ void Player::_ApplyAllStatBonuses()
 
     Auras()._ApplyAllAuraMods();
     _ApplyAllItemMods();
-    m_inventoryMgr->GetSkillEnchantments().Release(*this);
 
     SetCanModifyStats(true);
 
@@ -1036,7 +1034,6 @@ void Player::_RemoveAllStatBonuses()
 {
     SetCanModifyStats(false);
 
-    m_inventoryMgr->GetSkillEnchantments().Hold();          // until _ApplyAllStatBonuses
     _RemoveAllItemMods();
     Auras()._RemoveAllAuraMods();
 
