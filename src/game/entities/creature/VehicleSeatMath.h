@@ -56,6 +56,8 @@ namespace VehicleSeats
     float const EXIT_STEP = 1.0f;
     /// A unit standing closer than this to the right-hand spot claims it.
     float const EXIT_SPOT_RADIUS = 0.75f;
+    /// A floor farther than this from the vehicle's height is not where a rider is set down.
+    float const EXIT_FLOOR_REACH = 10.0f;
 
     /**
      * Where a rider leaving `seat` (a world point) is set down, for a vehicle facing `facing`: EXIT_STEP to the right

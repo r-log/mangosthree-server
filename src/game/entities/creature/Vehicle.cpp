@@ -62,6 +62,7 @@
 #include "maps/grid/GridNotifiersImpl.h"
 
 #include <list>
+#include <optional>
 
 uint32 VehicleMoveFlags2(VehicleEntry const& entry)
 {
@@ -616,9 +617,17 @@ Geometry::Vector3 VehicleInfo::ExitSpotFor(Unit const* passenger, Geometry::Plac
         ground = ground->GetTransportInfo()->GetTransport();
     }
 
-    return VehicleSeats::ExitSpot(Geometry::Vector3(x, y, z), vehicle.Pos(), vehicle.Facing(), vehicle.Z(),
-        [this, passenger](Geometry::Vector3 const& spot) { return IsSpotTaken(passenger, spot); },
-        [ground](Geometry::Vector3 const& spot) { return HasLineOfSight(*ground, spot); });
+    Geometry::Vector3 spot = VehicleSeats::ExitSpot(Geometry::Vector3(x, y, z), vehicle.Pos(), vehicle.Facing(), vehicle.Z(),
+        [this, passenger](Geometry::Vector3 const& at) { return IsSpotTaken(passenger, at); },
+        [ground](Geometry::Vector3 const& at) { return HasLineOfSight(*ground, at); });
+
+    // Down to the floor at that spot; over no floor (a flyer) the vehicle's height stays.
+    if (std::optional<float> const floor = ground->GetMap()->FloorNear(passenger->GetPhaseMask(), spot.x, spot.y,
+                                                                      vehicle.Z(), VehicleSeats::EXIT_FLOOR_REACH))
+    {
+        spot.z = *floor;
+    }
+    return spot;
 }
 
 bool VehicleInfo::IsSpotTaken(Unit const* passenger, Geometry::Vector3 const& spot) const
