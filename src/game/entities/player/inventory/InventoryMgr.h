@@ -30,6 +30,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ItemPrototype.h"  // InventoryResult, the storage checks' verdict, and ItemPrototype
 #include "entities/player/inventory/InventorySlots.h"
+#include "entities/player/inventory/SkillEnchantments.h"
 #include "entities/player/inventory/VoidStorage.h"
 
 #include <functional>
@@ -111,6 +112,9 @@ class InventoryMgr
 
         /// The character's void storage.
         VoidStorage& GetVoidStorage() { return m_voidStorage; }
+
+        /// The worn enchantments that ask for a profession skill.
+        SkillEnchantments& GetSkillEnchantments() { return m_skillEnchantments; }
 
         /*** position arithmetic: no state ***/
 
@@ -247,6 +251,7 @@ class InventoryMgr
     private:
         Item* m_items[PLAYER_SLOTS_COUNT];
         VoidStorage m_voidStorage;
+        SkillEnchantments m_skillEnchantments;          ///< the worn ones that ask for a profession, in effect
 };
 
 #endif

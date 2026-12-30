@@ -176,6 +176,8 @@ set(OWNER_FILES
     entities/player/inventory/PlayerItemStorage.cpp
     entities/player/inventory/PlayerItemValidation.cpp
     entities/player/inventory/PlayerItemEnchant.cpp
+    entities/player/inventory/SkillEnchantments.cpp
+    entities/player/inventory/SkillEnchantments.h
     entities/player/inventory/PlayerEnchant.cpp
     entities/player/inventory/PlayerEquipmentSet.cpp
     entities/player/inventory/PlayerDurability.cpp

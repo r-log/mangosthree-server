@@ -952,7 +952,7 @@ void Player::CastItemUseSpell(Item* item, SpellCastTargets const& targets, uint8
 
         uint32 enchant_id = item->GetEnchantmentId(EnchantmentSlot(e_slot));
         SpellItemEnchantmentEntry const* pEnchant = sSpellItemEnchantmentStore.LookupEntry(enchant_id);
-        if (!pEnchant)
+        if (!pEnchant || !SkillEnchantments::Meets(*this, *item, uint8(e_slot), *pEnchant))
         {
             continue;
         }

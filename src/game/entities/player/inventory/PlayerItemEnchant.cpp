@@ -293,6 +293,12 @@ void Player::ApplyEnchantment(Item* item, EnchantmentSlot slot, bool apply, bool
         return;
     }
 
+    // a profession's enchantment does nothing while its owner lacks the skill
+    if (!m_inventoryMgr->GetSkillEnchantments().Admit(*this, *item, slot, *pEnchant, apply))
+    {
+        return;
+    }
+
     if (!item->IsBroken())
     {
         for (int s = 0; s < 3; ++s)

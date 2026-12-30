@@ -505,6 +505,119 @@ namespace Harness
                         Judge("jeweler", set == 3732 && !Held(*p, 42142), "enchantment " + Num(set)));
             }
         };
+
+        /// 4447: the enchanter's ring enchantment (4079, +40 agility, Enchanting 475) does nothing below the rank and
+        /// is taken off cleanly with the ring.
+        class EnchantmentNeedsSkill : public CraftScenario
+        {
+        public:
+            EnchantmentNeedsSkill() : CraftScenario("craft-profession-enchant", 4447) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                if (!p)
+                {
+                    Done(NULL, "below=INVALID(spawn failed)");
+                    return;
+                }
+                const float bare = p->GetStat(STAT_AGILITY);
+                Item* ring = Give(*p, 37151);
+                if (!Equip(*p, ring, EQUIPMENT_SLOT_FINGER1))
+                {
+                    Done(p, "below=INVALID(the ring was not worn)");
+                    return;
+                }
+                const float plain = p->GetStat(STAT_AGILITY);
+                Unequip(*p, EQUIPMENT_SLOT_FINGER1);
+                ring->SetEnchantment(PERM_ENCHANTMENT_SLOT, 4079, 0, 0);
+
+                p->SetSkill(SKILL_ENCHANTING, 474, 525);
+                Equip(*p, ring, EQUIPMENT_SLOT_FINGER1);
+                const float below = p->GetStat(STAT_AGILITY);
+                Unequip(*p, EQUIPMENT_SLOT_FINGER1);
+                const float belowOff = p->GetStat(STAT_AGILITY);
+
+                p->SetSkill(SKILL_ENCHANTING, 475, 525);
+                Equip(*p, ring, EQUIPMENT_SLOT_FINGER1);
+                const float at = p->GetStat(STAT_AGILITY);
+                Unequip(*p, EQUIPMENT_SLOT_FINGER1);
+                const float atOff = p->GetStat(STAT_AGILITY);
+
+                Done(p, Judge("below", below == plain && belowOff == bare, "plain " + Num(int64(plain)) + ", worn " +
+                              Num(int64(below)) + ", off " + Num(int64(belowOff))) + " | " +
+                        Judge("at", at == plain + 40.0f && atOff == bare, "worn " + Num(int64(at)) + ", off " +
+                              Num(int64(atOff))));
+            }
+        };
+
+        /// 4448: a worn ring's enchantment stops as its wearer drops the profession and starts again with it.
+        class EnchantmentFollowsSkill : public CraftScenario
+        {
+        public:
+            EnchantmentFollowsSkill() : CraftScenario("craft-profession-enchant-dropped", 4448) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* ring = p ? Give(*p, 37151) : NULL;
+                if (!ring)
+                {
+                    Done(p, "dropped=INVALID(spawn or store failed)");
+                    return;
+                }
+                const float bare = p->GetStat(STAT_AGILITY);
+                ring->SetEnchantment(PERM_ENCHANTMENT_SLOT, 4079, 0, 0);
+                p->SetSkill(SKILL_ENCHANTING, 525, 525);
+                if (!Equip(*p, ring, EQUIPMENT_SLOT_FINGER1))
+                {
+                    Done(p, "dropped=INVALID(the ring was not worn)");
+                    return;
+                }
+                const float with = p->GetStat(STAT_AGILITY);
+                p->SetSkill(SKILL_ENCHANTING, 0, 0);
+                const float dropped = p->GetStat(STAT_AGILITY);
+                p->SetSkill(SKILL_ENCHANTING, 525, 525);
+                const float again = p->GetStat(STAT_AGILITY);
+                p->SetSkill(SKILL_ENCHANTING, 0, 0);
+                Unequip(*p, EQUIPMENT_SLOT_FINGER1);
+                const float off = p->GetStat(STAT_AGILITY);
+                Done(p, Judge("dropped", dropped == with - 40.0f, "with " + Num(int64(with)) + ", dropped " +
+                              Num(int64(dropped))) + " | " +
+                        Judge("again", again == with && off == bare, "again " + Num(int64(again)) + ", off " +
+                              Num(int64(off)) + ", bare " + Num(int64(bare))));
+            }
+        };
+
+        /// 4449: a gem in the socket a blacksmith added (3723) works only while its wearer is a blacksmith.
+        class AddedSocketNeedsSkill : public CraftScenario
+        {
+        public:
+            AddedSocketNeedsSkill() : CraftScenario("craft-added-socket", 4449) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* gloves = p ? Give(*p, 37261) : NULL;
+                if (!gloves || !Equip(*p, gloves, EQUIPMENT_SLOT_HANDS))
+                {
+                    Done(p, "smith=INVALID(spawn or wear failed)");
+                    return;
+                }
+                const float plain = p->GetStat(STAT_STRENGTH);
+                Unequip(*p, EQUIPMENT_SLOT_HANDS);
+                gloves->SetEnchantment(PRISMATIC_ENCHANTMENT_SLOT, 3723, 0, 0);
+                gloves->SetEnchantment(SOCK_ENCHANTMENT_SLOT, 3994, 0, 0);
+                Equip(*p, gloves, EQUIPMENT_SLOT_HANDS);
+                const float other = p->GetStat(STAT_STRENGTH);
+                Unequip(*p, EQUIPMENT_SLOT_HANDS);
+                p->SetSkill(SKILL_BLACKSMITHING, 400, 450);
+                Equip(*p, gloves, EQUIPMENT_SLOT_HANDS);
+                const float smith = p->GetStat(STAT_STRENGTH);
+                Done(p, Judge("other", other == plain, "plain " + Num(int64(plain)) + ", worn " + Num(int64(other))) + " | " +
+                        Judge("smith", smith > plain, "worn " + Num(int64(smith))));
+            }
+        };
     }
 
     void RegisterProfessionCraftScenarios(Runner& r)
@@ -516,5 +629,8 @@ namespace Harness
         r.Register(new TradeWindowEnchant());
         r.Register(new SocketWithBonus());
         r.Register(new ProfessionGem());
+        r.Register(new EnchantmentNeedsSkill());
+        r.Register(new EnchantmentFollowsSkill());
+        r.Register(new AddedSocketNeedsSkill());
     }
 }
