@@ -72,7 +72,6 @@
 #include "entities/corpse/CorpseManager.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Pet.h"
-#include "entities/creature/Vehicle.h"
 #include "Time/GameTime.h"
 #include "data/hooks/GameConfig.h"
 #include "social/lfg/LFGMgr.h"
@@ -1098,20 +1097,6 @@ void Map::Update(const uint32& t_diff)
                 WorldObject::UpdateHelper helper(vessel);
                 helper.Update(t_diff);
             }
-        }
-    }
-}
-
-void Map::RefreshRiders()
-{
-    // A copy: a rider's relocation runs callbacks, which may board or unboard.
-    std::vector<ObjectGuid> const carriers(m_carriers.begin(), m_carriers.end());
-    for (ObjectGuid const& guid : carriers)
-    {
-        Unit* vehicle = GetUnit(guid);
-        if (vehicle && vehicle->IsVehicle())
-        {
-            vehicle->GetVehicleInfo()->RefreshRiders();
         }
     }
 }

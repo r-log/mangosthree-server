@@ -63,6 +63,7 @@
 
 #include <list>
 #include <optional>
+#include <vector>
 
 uint32 VehicleMoveFlags2(VehicleEntry const& entry)
 {
@@ -767,6 +768,20 @@ void VehicleInfo::MarkPositionsStale()
         return;
     }
     m_positionsStale = true;
+}
+
+void Map::RefreshRiders()
+{
+    // A copy: a rider's relocation runs callbacks, which may board or unboard.
+    std::vector<ObjectGuid> const carriers(m_carriers.begin(), m_carriers.end());
+    for (ObjectGuid const& guid : carriers)
+    {
+        Unit* vehicle = GetUnit(guid);
+        if (vehicle && vehicle->IsVehicle())
+        {
+            vehicle->GetVehicleInfo()->RefreshRiders();
+        }
+    }
 }
 
 void VehicleInfo::RefreshRiders()
