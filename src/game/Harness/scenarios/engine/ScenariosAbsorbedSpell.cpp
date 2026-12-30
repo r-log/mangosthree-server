@@ -44,8 +44,8 @@ namespace Harness
          * S4105 `engine-absorbed-spell-procs`: the Camel holds Precision (13843, +6% spell hit), so its Fire Blast
          * (2136) cannot miss the player. The player takes Aspect of the Cheetah (5118: chance 100, no spell_proc_event
          * row, Dazed 15571 on a hit taken) and Power Word: Shield (17) of 1,000,000 by call, and the Camel casts Fire
-         * Blast at him, triggered. Then both auras and Dazed are taken off, the Camel Gouges him (1776), he takes the
-         * shield again and the Camel casts Fire Blast again.
+         * Blast at him, triggered. Then the aspect and Dazed are taken off, and under the same shield the Camel Gouges
+         * him (1776) and casts Fire Blast again.
          *
          * `procs`: `absorbed=<neither blast took health>,dazed=<he holds 15571 after the first>,gouge=<he holds 1776
          * after the second>`. OK at all three 1; a server that asks a proc for damage reads `dazed=0`.
@@ -78,10 +78,7 @@ namespace Harness
                 bool absorbed = p->GetHealth() == before;
                 p->Auras().RemoveAurasDueToSpell(kCheetah);
                 p->Auras().RemoveAurasDueToSpell(kDazed);
-                p->Auras().RemoveAurasDueToSpell(kPowerWordShield);
                 camel->CastSpell(p, kGouge, true);
-                p->SetHealth(before);
-                p->CastCustomSpell(p, kPowerWordShield, &absorb, NULL, NULL, true);
                 camel->CastSpell(p, kFireBlast, true);
                 absorbed = absorbed && p->GetHealth() == before;
                 reads["absorbed"] = absorbed ? 1 : 0;

@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "entities/creature/Pet.h"
+#include "spells/pipeline/Spell.h"
 #include "spells/pipeline/SummonRules.h"
 
 #include <algorithm>
@@ -68,7 +69,17 @@ namespace Harness
                 {
                     return;
                 }
-                p->CastSpell(p, kSummonEmbers, true);
+                SpellEntry const* info = sSpellStore.LookupEntry(kSummonEmbers);
+                if (!info)
+                {
+                    return;
+                }
+                // the spell's own cast takes 2 seconds: cast free and instant, so that the Embers are read before they move
+                Spell* spell = new Spell(p, info, true);
+                spell->m_freeAndInstant = true;
+                SpellCastTargets targets;
+                targets.setUnitTarget(p);
+                spell->SpellStart(&targets);
                 std::vector<int32> angles;
                 int64 wrongDistance = 0;
                 p->CallForAllControlledUnits([p, &angles, &wrongDistance](Unit* unit)
