@@ -138,6 +138,8 @@ class VehicleInfo
         void SwitchSeat(Unit* passenger, uint8 seat);       // Used to switch seats of a passenger
         void UnBoard(Unit* passenger, bool changeVehicle);  // Used to Unboard a passenger from a vehicle
         void UnBoardAll();                                  ///< Everyone off: the vehicle goes, or its seats do
+        /// Writes the seat `rider` sits in here back into its movement record, over whatever a client sent.
+        void RestateSeat(Unit& rider) const;
 
         bool CanBoard(Unit* passenger) const;               // Used to check if a Unit can board a vehicle
         Unit* GetPassenger(uint8 seat) const;

@@ -141,6 +141,33 @@ void VehicleInfo::UnBoardAll()
     }
 }
 
+void Unit::LeaveVehicle()
+{
+    if (!IsBoarded() || !GetTransportInfo()->IsOnVehicle())
+    {
+        return;
+    }
+
+    // Through the ride aura where there is one, so none is left to end later; else straight off the seat.
+    Unit* vehicle = static_cast<Unit*>(GetTransportInfo()->GetTransport());
+    vehicle->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, GetObjectGuid());
+    if (IsBoarded())
+    {
+        vehicle->GetVehicleInfo()->UnBoard(this, false);
+    }
+}
+
+void VehicleInfo::RestateSeat(Unit& rider) const
+{
+    PassengerMap::const_iterator const itr = m_passengers.find(&rider);
+    if (itr != m_passengers.end())
+    {
+        Geometry::Placement const& seat = itr->second->Seat();
+        rider.SetTransportStatus(m_owner->GetObjectGuid(), seat.X(), seat.Y(), seat.Z(), seat.Facing(), 0,
+                                 itr->second->GetTransportSeat());
+    }
+}
+
 void VehicleInfo::Initialize()
 {
     if (!m_overwriteNpcEntry)

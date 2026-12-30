@@ -52,7 +52,6 @@
 #include "pvp/battleground/BattleGround.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Vehicle.h"
-#include "entities/player/Player.h"
 
 #include <vector>
 #include "entities/gameobject/GameObject.h"
@@ -446,7 +445,8 @@ void ObjectGridUnloader::MoveToRespawnCell(uint32 cellX, uint32 cellY)
 
 namespace
 {
-    /// The units of the visited cells that sit in a vehicle or carry riders.
+    /// The creatures and pets of the visited cells that sit in a vehicle or carry riders. No player is in a grid or
+    /// cell that unloads: one keeps it loaded, and a forced unload takes players off the map first.
     struct SeatedCollector
     {
         std::vector<ObjectGuid> units;
@@ -454,7 +454,6 @@ namespace
 
         template<class T> void Visit(GridRefManager<T>&) {}
         void Visit(CreatureMapType& m) { Collect(m); }
-        void Visit(PlayerMapType& m) { Collect(m); }
 
         template<class T> void Collect(GridRefManager<T>& m)
         {

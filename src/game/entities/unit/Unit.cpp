@@ -2795,22 +2795,6 @@ void Unit::SetPhaseMask(uint32 newPhaseMask, bool update)
  * @param orientation The destination facing.
  * @param casting True when the move originates from a spell cast.
  */
-void Unit::LeaveVehicle()
-{
-    if (!IsBoarded() || !GetTransportInfo()->IsOnVehicle())
-    {
-        return;
-    }
-
-    // Through the ride aura where there is one, so none is left to end later; else straight off the seat.
-    Unit* vehicle = static_cast<Unit*>(GetTransportInfo()->GetTransport());
-    vehicle->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, GetObjectGuid());
-    if (IsBoarded())
-    {
-        vehicle->GetVehicleInfo()->UnBoard(this, false);
-    }
-}
-
 void Unit::NearTeleportTo(float x, float y, float z, float orientation, bool casting /*= false*/)
 {
     LeaveVehicle();                 // a teleported unit does not stay seated

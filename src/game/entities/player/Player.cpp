@@ -1425,10 +1425,7 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
         grp->SetPlayerMap(GetObjectGuid(), mapid);
     }
 
-    // A vehicle seat is left too, whatever the options say about ships, before the near or far decision.
-    LeaveVehicle();
-
-    // if we were on a transport, leave
+    LeaveVehicle();   // a vehicle seat too, whatever the options say of ships, before the near or far decision
     if (!(options & TELE_TO_NOT_LEAVE_TRANSPORT) && m_transport)
     {
         // OFF THE DECK MAP FIRST. Everything below -- the near/far decision, the duel

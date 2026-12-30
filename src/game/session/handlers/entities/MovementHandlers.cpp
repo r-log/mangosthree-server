@@ -695,9 +695,7 @@ void MovementHandlers::HandleMoverRelocation(WorldSession& session, Unit* mover,
         {
             if (ride->IsOnVehicle())
             {
-                Geometry::Placement const& seat = ride->Seat();
-                plMover->SetTransportStatus(ride->GetTransportGuid(), seat.X(), seat.Y(), seat.Z(), seat.Facing(),
-                                            0, ride->GetTransportSeat());
+                static_cast<Unit*>(ride->GetTransport())->GetVehicleInfo()->RestateSeat(*plMover);
             }
         }
 
