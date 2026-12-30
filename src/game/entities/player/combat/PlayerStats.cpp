@@ -567,6 +567,10 @@ bool Player::UpdateSkill(uint32 skill_id, uint32 step)
     {
         itr->second.uState = SKILL_CHANGED;
     }
+    if (sSpellMgr.GetSkillAutoLearn().Crosses(skill_id, value, new_value))
+    {
+        learnSkillRewardedSpells(skill_id, new_value);
+    }
     GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_REACH_SKILL_LEVEL, skill_id);
 
     return true;
@@ -709,11 +713,6 @@ bool Player::UpdateFishingSkill()
     return UpdateSkillPro(SKILL_FISHING, chance * 10, gathering_skill_gain);
 }
 
-// levels sync. with spell requirement for skill levels to learn
-// bonus abilities in sSkillLineAbilityStore
-// Used only to avoid scan DBC at each skill grow
-static uint32 bonusSkillLevels[] = {75, 150, 225, 300, 375, 450, 525};
-
 /**
  * @brief Attempts to increase a skill using an explicit percentage chance.
  *
@@ -775,13 +774,9 @@ bool Player::UpdateSkillPro(uint16 SkillId, int32 Chance, uint32 step)
         {
             skillStatus.uState = SKILL_CHANGED;
         }
-        for (uint32* bsl = &bonusSkillLevels[0]; *bsl; ++bsl)
+        if (sSpellMgr.GetSkillAutoLearn().Crosses(SkillId, SkillValue, new_value))
         {
-            if ((SkillValue < *bsl && new_value >= *bsl))
-            {
-                learnSkillRewardedSpells(SkillId, new_value);
-                break;
-            }
+            learnSkillRewardedSpells(SkillId, new_value);
         }
         GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_REACH_SKILL_LEVEL, SkillId);
         DEBUG_LOG("Player::UpdateSkillPro Chance=%3.1f%% taken", Chance / 10.0);
@@ -905,7 +900,6 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
         return;
     }
 
-    uint16 oldVal;
     SkillStatusMap::iterator itr = mSkillStatus.find(id);
 
     // has skill
@@ -914,7 +908,6 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
         SkillStatusData &skillStatus = itr->second;
         uint16 field = skillStatus.pos / 2;
         uint8 offset = skillStatus.pos & 1; // itr->second.pos % 2
-        oldVal = GetUInt16Value(PLAYER_SKILL_RANK_0 + field, offset);
         if (currVal)
         {
             SetUInt16Value(PLAYER_SKILL_STEP_0 + field, offset, step);
@@ -925,7 +918,7 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
             {
                 skillStatus.uState = SKILL_CHANGED;
             }
-            learnSkillRewardedSpells(id, oldVal);
+            learnSkillRewardedSpells(id, currVal);
             GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_REACH_SKILL_LEVEL, id);
             GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LEARN_SKILL_LEVEL, id);
         }

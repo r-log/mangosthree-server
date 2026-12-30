@@ -270,6 +270,7 @@ void SpellMgr::LoadSpellAreas()
 void SpellMgr::LoadSkillLineAbilityMap()
 {
     mSkillLineAbilityMap.clear();
+    mSkillAutoLearn.Clear();
 
     BarGoLink bar(sSkillLineAbilityStore.GetNumRows());
     uint32 count = 0;
@@ -284,11 +285,20 @@ void SpellMgr::LoadSkillLineAbilityMap()
         }
 
         mSkillLineAbilityMap.insert(SkillLineAbilityMap::value_type(SkillInfo->Spell, SkillInfo));
+        if (SkillInfo->AcquireMethod == ABILITY_LEARNED_ON_GET_PROFESSION_SKILL)
+        {
+            mSkillAutoLearn.Add(SkillInfo->SkillLine, SkillInfo->MinSkillLineRank);
+        }
         ++count;
     }
 
     sLog.outString(">> Loaded %u SkillLineAbility MultiMap Data", count);
     sLog.outString();
+}
+
+SkillAutoLearnStore const& SpellMgr::GetSkillAutoLearn() const
+{
+    return mSkillAutoLearn;
 }
 
 /**

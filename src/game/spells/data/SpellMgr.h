@@ -37,6 +37,7 @@
 #include "spells/data/SpellAuraDefines.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/stores/SkillLevelSpellStore.h"
+#include "data/stores/SkillRankRules.h"
 #include "data/stores/SpellScriptTargetStore.h"
 #include "spells/data/tables/AuraRuleTables.h"
 
@@ -932,6 +933,9 @@ class SpellMgr
             return mSkillLevelSpells;
         }
 
+        /// The skill values at which a skill line teaches spells by itself.
+        SkillAutoLearnStore const& GetSkillAutoLearn() const;
+
         // Loading data at server startup
         void LoadSpellChains();
         void LoadSpellLearnSkills();
@@ -976,6 +980,7 @@ class SpellMgr
         SpellAreaForAreaMap  mSpellAreaForAreaMap;
         SpellScriptTargetStore mSpellScriptTargets;
         SkillLevelSpellStore mSkillLevelSpells;
+        SkillAutoLearnStore mSkillAutoLearn;
 };
 
 #define sSpellMgr SpellMgr::Instance()
