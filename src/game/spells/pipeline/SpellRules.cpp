@@ -695,3 +695,8 @@ int32 Spells::DispelMechanicCount(uint32 spellId, uint32 effIndex, int32 value)
     uint32 const empowerWill = 16171;
     return spellId == empowerWill && effIndex == EFFECT_INDEX_1 && value == 0 ? 1 : value;
 }
+
+bool Spells::CharmTookAlly(bool charmed, bool charmerFriendly, bool friendlyUncharmed)
+{
+    return charmed && !charmerFriendly && friendlyUncharmed;
+}
