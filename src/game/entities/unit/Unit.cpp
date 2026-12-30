@@ -2813,6 +2813,7 @@ void Unit::LeaveVehicle()
 
 void Unit::NearTeleportTo(float x, float y, float z, float orientation, bool casting /*= false*/)
 {
+    LeaveVehicle();                 // a teleported unit does not stay seated
     DisableSpline();
 
     if (GetTypeId() == TYPEID_PLAYER)
