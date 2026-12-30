@@ -349,3 +349,13 @@ TEST(PriestDispelMagic_TheWatchCountsTheStacksTheUnitLostOfItsDispelTypes)
     }
     ForgetRows();
 }
+
+TEST(PriestDispelMagic_TheAurasThatPunishTheirDispellerAreLeftToTheDummyEffect)
+{
+    CHECK(Priest::DispelMagicPunishes(30108, false));
+    CHECK(Priest::DispelMagicPunishes(34439, false));
+    CHECK(Priest::DispelMagicPunishes(35183, false));
+    CHECK(Priest::DispelMagicPunishes(34914, true));
+    CHECK(!Priest::DispelMagicPunishes(34914, false));
+    CHECK(!Priest::DispelMagicPunishes(1130, true));
+}
