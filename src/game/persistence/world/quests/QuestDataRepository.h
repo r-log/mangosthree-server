@@ -215,8 +215,8 @@ struct QuestTemplateRow
     uint32 rewRepMask = 0;
 };
 
-/// The quest data on the world database: `ObjectMgr`'s quest, quest relation and quest point of
-/// interest loads, and `DailyQuestRotation`'s, at startup and on a reload, each run synchronously and read into rows.
+/// The quest data on the world database: `ObjectMgr`'s quest, quest relation and quest point of interest loads, at
+/// startup and on a reload, and `DailyQuestRotation`'s at startup, each run synchronously and read into rows.
 namespace QuestDataRepository
 {
     /// Selects every quest (`quest_template`).
