@@ -155,10 +155,31 @@ uint32 SpellEntry::GetStartRecoveryTime() const
     return cd ? cd->StartRecoveryTime : 0;
 }
 
+namespace
+{
+    /// The bandages whose client data names no mechanic (those before the Cataclysm ones), sorted.
+    uint32 const BANDAGES_WITHOUT_MECHANIC[] =
+    {
+        746, 1159, 3267, 3268, 7926, 7927, 10838, 10839, 18608, 18610, 23567, 23568, 23569, 23696, 24412, 24413,
+        24414, 27030, 27031, 45543, 45544, 51803,
+    };
+}
+
+bool IsBandageWithoutMechanic(uint32 spellId)
+{
+    return std::binary_search(std::begin(BANDAGES_WITHOUT_MECHANIC), std::end(BANDAGES_WITHOUT_MECHANIC), spellId);
+}
+
 uint32 SpellEntry::GetMechanic() const
 {
     SpellCategoriesEntry const* cat = GetSpellCategories();
-    return cat ? cat->Mechanic : 0;
+    uint32 const mechanic = cat ? cat->Mechanic : 0;
+    if (!mechanic && IsBandageWithoutMechanic(ID))
+    {
+        return MECHANIC_BANDAGE;
+    }
+
+    return mechanic;
 }
 
 uint32 SpellEntry::GetRecoveryTime() const
