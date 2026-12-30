@@ -25,8 +25,8 @@
 
 /**
  * @file ScenariosProfessionCookAid.cpp
- * @brief Cooking and First Aid in play (4720 to 4726): cooking at a fire, a feast eaten by two, bandages and
- * anti-venom. Casts, items and the feast are the client's packets.
+ * @brief Cooking and First Aid in play (4720 to 4727): cooking at a fire, a feast eaten by two, bandages,
+ * anti-venom and the feasts of size. Casts, items and the feast are the client's packets.
  */
 
 #include "Harness/Scenario.h"
@@ -50,6 +50,7 @@
 #include "Opcodes.h"
 #include "WorldPacket.h"
 
+#include <cmath>
 #include <memory>
 #include <string>
 
@@ -585,6 +586,56 @@ namespace Harness
             ObjectGuid m_player;
             std::string m_seen;
         };
+
+        /// 4727: after ten seconds of a Gigantic Feast the eater is three tenths larger, of a Small Feast three tenths
+        /// smaller.
+        class FeastsOfSize : public CookAidScenario
+        {
+        public:
+            FeastsOfSize() : CookAidScenario("feasts-of-size", 4727) {}
+
+            void Prepare() override
+            {
+                Player* big = Stand();
+                Player* little = Stand(2.0f);
+                if (!big || !little)
+                {
+                    Done({}, "larger=INVALID(spawn failed)");
+                    return;
+                }
+                m_big = big->GetObjectGuid();
+                m_little = little->GetObjectGuid();
+                m_bigScale = big->GetFloatValue(OBJECT_FIELD_SCALE_X);
+                m_littleScale = little->GetFloatValue(OBJECT_FIELD_SCALE_X);
+                big->CastSpell(big, 58466, true);           // what the feast object casts on its user
+                little->CastSpell(little, 58475, true);
+                At(11000, [this]()
+                {
+                    Player* big = sPlayerRegistry.Find(m_big);
+                    Player* little = sPlayerRegistry.Find(m_little);
+                    if (!big || !little)
+                    {
+                        Done({}, "larger=INVALID(a player was gone)");
+                        return;
+                    }
+                    Done({ m_big, m_little }, Sized("larger", *big, 58468, m_bigScale * 1.3f) + " | " +
+                         Sized("smaller", *little, 58479, m_littleScale * 0.7f));
+                });
+            }
+
+        private:
+            static std::string Sized(char const* name, Player& p, uint32 buff, float expected)
+            {
+                float const scale = p.GetFloatValue(OBJECT_FIELD_SCALE_X);
+                bool const held = p.Auras().HasAura(buff);
+                return Judge(name, held && std::fabs(scale - expected) < 0.01f,
+                             "buff " + Num(held) + ", size in percent " + Num(int64(scale * 100.0f + 0.5f)));
+            }
+
+            ObjectGuid m_big, m_little;
+            float m_bigScale = 0.0f;
+            float m_littleScale = 0.0f;
+        };
     }
 
     void RegisterProfessionCookAidScenarios(Runner& r)
@@ -596,5 +647,6 @@ namespace Harness
         r.Register(new BandageAnother());
         r.Register(new BandageBroken());
         r.Register(new AntiVenom());
+        r.Register(new FeastsOfSize());
     }
 }

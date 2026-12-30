@@ -2324,7 +2324,8 @@ static SpellHandlerOutcome<void> EffectScriptGeneric57397(SpellEffectScriptConte
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// one body for 2 labels: 58466: Gigantic Feast, 58475: Small Feast
+/// one body for 2 labels: 58466: Gigantic Feast, 58475: Small Feast. The eater eats and drinks, and after ten seconds
+/// grows (58468 Hugely Well Fed) or shrinks (58479 Nearly Well Fed); either takes the place of any other Well Fed.
 static SpellHandlerOutcome<void> EffectScriptGenericGiganticOrSmallFeast(SpellEffectScriptContext& ctx)
 {
     if (!ctx.unitTarget)
@@ -2332,7 +2333,9 @@ static SpellHandlerOutcome<void> EffectScriptGenericGiganticOrSmallFeast(SpellEf
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->CastSpell(ctx.unitTarget, 57085, true);
+    ctx.unitTarget->CastSpell(ctx.unitTarget, 45548, true);
+    ctx.unitTarget->CastSpell(ctx.unitTarget, 57073, true);
+    ctx.unitTarget->CastSpell(ctx.unitTarget, ctx.m_spellInfo->ID == 58466 ? 58467 : 58477, true);
     return SpellHandlerOutcome<void>::Continue();
 }
 
