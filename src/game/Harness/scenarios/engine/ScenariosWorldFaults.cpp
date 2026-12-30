@@ -26,6 +26,7 @@
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
 #include "data/dbc/DBCStores.h"
+#include "data/hooks/ScriptHooks.h"
 #include "data/hooks/TerrainFacts.h"
 #include "data/records/CreatureRecords.h"
 #include "data/records/GameObjectRecords.h"
@@ -39,9 +40,13 @@
 #include "maps/Map.h"
 #include "maps/MapPersistentStateMgr.h"
 #include "maps/PoolSpawner.h"
+#include "maps/grid/CellImpl.h"
 #include "maps/grid/GridDefines.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "spells/auras/SpellAuras.h"
 
+#include <list>
 #include <memory>
 #include <string>
 #include <utility>
@@ -601,6 +606,47 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// A player uses the Inconspicuous Landmark, whose script summons the pirate's chest: `chest=OK|BUG(seconds)`,
+        /// OK when the chest is summoned for the client spell's 300 s.
+        class PirateTreasureHasItsTime : public Scenario
+        {
+        public:
+            PirateTreasureHasItsTime() : Scenario("pirate-treasure-has-its-time", 4163) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                uint32 const LANDMARK = 142189, CHEST = 142194;
+                float const X = -10117.7f, Y = -4051.6f, Z = 5.4f;    // where the script puts the chest
+                Player* p = SpawnPlayer(X + 3.0f, Y, Ground(X + 3.0f, Y, Z), 0.0f);
+                if (!p) { Verdict("chest=INVALID(spawn failed)"); return; }
+                ObjectGuid const user = p->GetObjectGuid();
+
+                At(500, [this, user, LANDMARK, CHEST]()
+                {
+                    Player* p = GetMap()->GetPlayer(user); if (!p) { return; }
+                    GameObject* landmark = p->SummonGameObject(LANDMARK, p->Where().X(), p->Where().Y(),
+                                                               p->Where().Z(), 0.0f, 5000);
+                    if (!landmark || !sScriptHooks.OnGameObjectUse(p, landmark))
+                    {
+                        Verdict("chest=INVALID(the landmark's script did not run)");
+                        return;
+                    }
+                    std::list<GameObject*> found;
+                    MaNGOS::GameObjectEntryInPosRangeCheck check(*p, CHEST, p->Where().X(), p->Where().Y(),
+                                                                 p->Where().Z(), 30.0f);
+                    MaNGOS::GameObjectListSearcher<MaNGOS::GameObjectEntryInPosRangeCheck> searcher(found, check);
+                    Cell::VisitGridObjects(p, searcher, 30.0f);
+                    if (found.empty()) { Verdict("chest=INVALID(not summoned)"); return; }
+                    uint32 const seconds = found.front()->GetRespawnDelay();
+                    Verdict(std::string("chest=") + (seconds == 300 ? "OK" : "BUG") + "(" + std::to_string(seconds) + ")");
+                });
+            }
+        };
+    }
+
     void RegisterWorldFaultsScenarios(Runner& r)
     {
         r.Register(new GraveyardInNestedZone());
@@ -613,5 +659,6 @@ namespace Harness
         r.Register(new PoolObjectNotSpawnedByDefaultIsAdded());
         r.Register(new ActiveObjectLeavesNoLockOrCount());
         r.Register(new SummonedObjectLastsItsDespawnTime());
+        r.Register(new PirateTreasureHasItsTime());
     }
 }
