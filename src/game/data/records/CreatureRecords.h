@@ -62,6 +62,7 @@ enum CreatureFlagsExtra
     CREATURE_FLAG_EXTRA_NO_MELEE = 0x00020000,               ///< creature can't melee
     CREATURE_FLAG_EXTRA_UNKILLABLE = 0x00040000,             ///< creature cannot be killed by external damage; damage that would kill is clamped to leave it at 1 HP (e.g. training dummies)
     CREATURE_FLAG_EXTRA_IMMOBILE = 0x00080000,               ///< creature rooted for its life (training dummies): a fear or a confuse lands its aura and a knockback or a pull is refused, and none moves it (a teleport effect or a script's move still does)
+    CREATURE_FLAG_EXTRA_PRACTICE_TARGET = 0x00100000,        ///< a training target the creatures around it strike for show: it loses health only to a player and to what a player commands
 };
 
 // GCC have alternative #pragma pack(N) syntax and old gcc version not support pack(push,N), also any gcc version not support it at some platform

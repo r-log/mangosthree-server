@@ -241,6 +241,7 @@ class Creature : public Unit
         bool IsGuard() const;
         bool IsUnkillable() const;
         bool IsImmobile() const;
+        bool IsPracticeTarget() const;
         uint32 GetCreatureType() const override;
         bool MayParry() const override;
         bool MayBlock() const override;

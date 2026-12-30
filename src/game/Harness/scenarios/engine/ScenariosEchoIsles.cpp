@@ -25,7 +25,7 @@
 
 /**
  * @file ScenariosEchoIsles.cpp
- * @brief The troll starting quests of the Echo Isles that the world rows and echo_isles.cpp script, orders 4600 to 4609,
+ * @brief The troll starting quests of the Echo Isles that the world rows and echo_isles.cpp script, orders 4600 to 4611,
  * each at its own place. The harness map carries none of the world's spawns, so a scenario puts the actors there itself.
  */
 
@@ -694,6 +694,84 @@ namespace Harness
             bool m_boarded = false;
             bool m_done = false;
         };
+
+        /// 4611: the novices of the training grounds strike a training target for show: it loses no health to them, and
+        /// all of a player's hit.
+        class EchoTikiPractice : public EchoScenario
+        {
+        public:
+            EchoTikiPractice() : EchoScenario("echo-tiki-practice", 4611) {}
+
+            void Prepare() override
+            {
+                Player* p = Troll(-1172.0f, -5475.0f, 12.0f);
+                Creature* target = Spawn(38038, -1148.0f, -5475.0f, Ground(-1148.0f, -5475.0f, 12.0f), 3.14f);
+                static uint32 const kNovices[] = { 38268, 38272, 38278, 38279, 38280, 38281, 38282, 42619 };
+                uint32 stand = 0;
+                for (uint32 entry : kNovices)
+                {
+                    float const turn = float(stand++) * M_PI_F / 4.0f;
+                    float const x = -1148.0f + 2.5f * std::cos(turn);
+                    float const y = -5475.0f + 2.5f * std::sin(turn);
+                    if (Creature* novice = Spawn(entry, x, y, Ground(x, y, 12.0f), turn + M_PI_F))
+                    {
+                        m_novices.push_back(novice->GetObjectGuid());
+                    }
+                }
+                if (!p || !target || m_novices.size() != 8)
+                {
+                    Verdict("practice=INVALID(spawn failed)");
+                    return;
+                }
+                m_target = target->GetObjectGuid();
+                m_full = target->GetHealth();
+                At(500, [this]() { Begin(); });
+                At(20000, [this]() { End(); });
+            }
+
+        private:
+            /// The world's novices see the target and attack it by themselves; here each is set on it.
+            void Begin()
+            {
+                Creature* target = Get(m_target);
+                for (ObjectGuid guid : m_novices)
+                {
+                    Creature* novice = Get(guid);
+                    if (novice && target && novice->AI())
+                    {
+                        novice->AI()->AttackStart(target);
+                    }
+                }
+            }
+
+            void End()
+            {
+                Creature* target = Get(m_target);
+                Player* p = P();
+                uint32 fighting = 0;
+                for (ObjectGuid guid : m_novices)
+                {
+                    Creature* novice = Get(guid);
+                    fighting += novice && target && novice->getVictim() == target ? 1 : 0;
+                }
+                uint32 const left = target && target->IsAlive() ? target->GetHealth() : 0;
+                uint32 after = left;
+                if (left && p)
+                {
+                    uint32 damage = 5;
+                    p->Combat().DealDamageMods(target, damage, NULL);
+                    p->Combat().DealDamage(target, damage, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    after = target->GetHealth();
+                }
+                Verdict(Judge("practice", fighting == 8 && left == m_full && after + 5 == left,
+                              "novices at it " + Num(fighting) + ", its health " + Num(m_full) + ", after them " + Num(left) +
+                              ", after a player's 5 " + Num(after)));
+            }
+
+            std::vector<ObjectGuid> m_novices;
+            ObjectGuid m_target;
+            uint32 m_full = 0;
+        };
     }
 
     void RegisterEchoIslesScenarios(Runner& r)
@@ -709,5 +787,6 @@ namespace Harness
         r.Register(new EchoSwiftclawRide());
         r.Register(new EchoJornunRide());
         r.Register(new EchoJailorQuest());
+        r.Register(new EchoTikiPractice());
     }
 }

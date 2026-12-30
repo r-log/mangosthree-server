@@ -56,6 +56,11 @@ bool Creature::IsImmobile() const
     return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_IMMOBILE) != 0;
 }
 
+bool Creature::IsPracticeTarget() const
+{
+    return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_PRACTICE_TARGET) != 0;
+}
+
 uint32 Creature::GetCreatureType() const
 {
     return GetCreatureInfo()->CreatureType;
