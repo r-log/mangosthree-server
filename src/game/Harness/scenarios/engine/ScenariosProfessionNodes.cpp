@@ -25,7 +25,7 @@
 
 /**
  * @file ScenariosProfessionNodes.cpp
- * @brief Veins and herbs on the map: a pool keeps its number up, and steady gatherers shorten the wait (4500 to 4505).
+ * @brief Veins and herbs on the map: a pool keeps its number up, and steady gatherers shorten the wait (4500 to 4507).
  */
 
 #include "Harness/Scenario.h"
@@ -521,7 +521,8 @@ namespace Harness
         class PooledNodeFollowsSooner : public NodeScenario
         {
         public:
-            PooledNodeFollowsSooner() : NodeScenario("steady-gatherers-shorten-the-following-pooled-node", 4504) {}
+            /// `several`: a pool with a limit above 1 (4507).
+            PooledNodeFollowsSooner(char const* name, int order, bool several) : NodeScenario(name, order), m_several(several) {}
 
             void Prepare() override
             {
@@ -584,7 +585,7 @@ namespace Harness
             }
 
         private:
-            /// A pool of its own (no mother) with one of its veins up, all in one zone of this map and at least 120 s.
+            /// A pool of its own (no mother) with more veins than its limit, all in one zone of this map and at least 120 s.
             uint16 FindPool()
             {
                 for (uint32 id = 1; id < kPoolEntries && id < sPoolMgr.GetPoolTemplates().size(); ++id)
@@ -595,7 +596,8 @@ namespace Harness
                         continue;
                     }
                     std::vector<uint32> const spots = Spots(pool);
-                    bool veins = spots.size() > 1 && sPoolMgr.GetPoolTemplate(pool).MaxLimit == 1;
+                    uint32 const limit = sPoolMgr.GetPoolTemplate(pool).MaxLimit;
+                    bool veins = spots.size() > limit && (limit > 1) == m_several;
                     uint32 zone = 0;
                     for (uint32 guid : spots)
                     {
@@ -726,6 +728,35 @@ namespace Harness
             std::vector<std::pair<uint32, GameObjectData>> m_saved;
             uint32 m_taken = 0;
             uint32 m_normal = 0;
+            bool m_several;
+        };
+
+        /// 4506: two players have one vein open. One empties it; the other closes his window 100 seconds later, and the
+        /// vein's wait of 300 goes on.
+        class LateWindowLeavesTheWait : public NodeScenario
+        {
+        public:
+            LateWindowLeavesTheWait() : NodeScenario("late-loot-window-leaves-the-nodes-wait", 4506) {}
+
+            void Prepare() override
+            {
+                std::vector<Player*> const p = Gatherers(2);
+                if (p.empty())
+                {
+                    Verdict("wait=INVALID(spawn failed)");
+                    return;
+                }
+                Player* late = p[1];
+                auto probe = std::make_shared<Taken>();
+                At(500, [this, p, probe]() { *probe = Take(*p[0]); });
+                At(1000, []() { Advance(100); });
+                At(1500, [late, probe]() { SessionOf(*late)->DoLootRelease(probe->node); });
+                At(2000, [this, probe]()
+                {
+                    int64 const left = Left(*probe);
+                    Verdict(m_broken.empty() ? Judge("wait", Near(left, 200), Num(left)) : "wait=INVALID(" + m_broken + ")");
+                });
+            }
         };
 
         /// 4505: a spot of a mother pool that is picked again rolls its vein anew: with the other spots left out, and
@@ -850,7 +881,9 @@ namespace Harness
         r.Register(new SteadyCrowd());
         r.Register(new TwoSteadyAndAVisitor());
         r.Register(new LeaverAndLoggedOut());
-        r.Register(new PooledNodeFollowsSooner());
+        r.Register(new PooledNodeFollowsSooner("steady-gatherers-shorten-the-following-pooled-node", 4504, false));
         r.Register(new SpotPickedAgainRollsAnew());
+        r.Register(new LateWindowLeavesTheWait());
+        r.Register(new PooledNodeFollowsSooner("steady-gatherers-shorten-the-node-of-a-larger-set", 4507, true));
     }
 }
