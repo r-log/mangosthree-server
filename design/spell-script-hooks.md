@@ -246,6 +246,7 @@ DummyEffect's context. Value: void.
 - `void RemoveAura(Unit& from, uint32 spellId);`: Removes every aura of `spellId` from `from`.
 - `void EndCooldownsWhere(bool (*picks)(SpellEntry const& spell));`: Ends the cooldown, and tells the caster's client of it, of every spell on the cooldown map of the caster, when he is a player, for which `picks` answers true; nothing for a caster that is no player. Its body sits in SpellScriptHooks.cpp.
 - `bool CasterMayRecharge(uint32 limitCategory) const;`: Whether the caster is a player who may use a recharge spell: he holds no item of the limit category `limitCategory` with its charges full (one with fewer charges, or none at all, is the recharge's to find). False for a caster that is no player. Its body sits in SpellScriptHooks.cpp.
+- `bool CastIsTriggered() const;`: Whether the cast the effect belongs to was triggered, so that no CastStart hook ran for it; true outside a cast. Its body sits in SpellScriptHooks.cpp.
 - `void FinishCast();`: Ends the cast the effect belongs to as a successful one (Spell::finish(true)), so that no interrupt message follows when the body then casts a spell in its place (Penance's heal or hurt). Nothing when the context has no cast. Its body sits in SpellScriptHooks.cpp.
 - `uint32 TemporaryEnchantOf(WeaponAttackType hand) const;`: The temporary enchantment on the caster's equipped, usable weapon in `hand`: its enchantment id; 0 for none, for a caster that is no player and for a broken weapon. Its body sits in SpellScriptHooks.cpp.
 - `Unit& caster;`: the caster
@@ -545,6 +546,7 @@ Header: `spells/hooks/CastStartHook.h`.
 CastStart's context: a cast its caster has just begun, after its cast time and its global cooldown are set. Value: void.
 
 - `void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: The caster casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura, so it does not travel at this cast's spell's speed: a spell that has no speed of its own lands at once. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
+- `uint32 CastTriggeredDispel(Unit& to, uint32 spellId);`: The caster casts the dispel `spellId` at `to` as CastTriggered casts it, and answers the stacks of `to`'s auras it took off (DispelWatch), as DummyEffectContext::CastTriggeredDispel does. Its body sits in SpellScriptHooks.cpp.
 - `Unit& caster;`: the caster
 - `SpellEntry const& spell;`: the spell cast
 - `Unit* target;`: the cast's explicit unit target; NULL when it has none

@@ -26,6 +26,7 @@
 #include "spells/classes/priest/discipline/DispelMagic.h"
 #include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/CastStartHook.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
@@ -62,20 +63,15 @@ namespace
         return SpellHandlerOutcome<SpellCastResult>::Continue();
     }
 
-    /// 527: Dispel Magic's effect 0, a dummy: the priest casts at the unit it lands on, triggered, the dispel the
-    /// client's data names for that unit (Priest::DispelMagicSpell), whose dispel log names it: 97690 at himself or a
-    /// friendly unit, 97691 at any other. With Glyph of Dispel Magic (55677) on him, a 97690 that took at least one
-    /// effect off the unit (DummyEffectContext::CastTriggeredDispel, Priest::GlyphOfDispelMagicHeals) is followed by
-    /// 56131 at that unit, triggered, for the glyph's effect 0 value in the client's data (3) in percent of its maximum
-    /// health (Priest::GlyphOfDispelMagicHeal); a dispel that took nothing off heals nothing. Return(): the effect is
-    /// the script's.
-    SpellHandlerOutcome<void> DispelMagicEffect(DummyEffectContext& ctx)
+    /// Dispel Magic's dispel at `target`: the one the client's data names for that unit (Priest::DispelMagicSpell), cast
+    /// triggered, whose dispel log names it: 97690 at himself or a friendly unit, 97691 at any other. With Glyph of
+    /// Dispel Magic (55677) on him, a 97690 that took at least one effect off the unit (CastTriggeredDispel,
+    /// Priest::GlyphOfDispelMagicHeals) is followed by 56131 at that unit, triggered, for the glyph's effect 0 value in
+    /// the client's data (3) in percent of its maximum health (Priest::GlyphOfDispelMagicHeal); a dispel that took
+    /// nothing off heals nothing.
+    template <class Context>
+    void DispelAt(Context& ctx, Unit& target)
     {
-        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
-        {
-            return SpellHandlerOutcome<void>::Continue();
-        }
-        Unit& target = *ctx.target;
         uint32 const dispel = Priest::DispelMagicSpell(SelfOrFriendly(ctx.caster, target));
         uint32 const taken = ctx.CastTriggeredDispel(target, dispel);
         if (Priest::GlyphOfDispelMagicHeals(dispel, taken, ctx.caster.Auras().HasAura(GLYPH_OF_DISPEL_MAGIC)) &&
@@ -91,6 +87,31 @@ namespace
                 ctx.CastTriggered(target, GLYPH_OF_DISPEL_MAGIC_HEAL, points);
             }
         }
+    }
+
+    /// 527 as the priest begins it: the dispel at its unit, before its own go, as the retail capture has it. It is
+    /// rolled for by the dispel's own hit, not by 527's. Nothing for a cast with no unit target.
+    SpellHandlerOutcome<void> DispelMagicStart(CastStartContext& ctx)
+    {
+        if (ctx.target)
+        {
+            DispelAt(ctx, *ctx.target);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 527's effect 0, a dummy: a triggered cast, which runs no CastStart hook, makes its dispel here, at the unit the
+    /// dummy lands on; a cast the priest began has made it already. Return(): the effect is the script's.
+    SpellHandlerOutcome<void> DispelMagicEffect(DummyEffectContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (ctx.CastIsTriggered())
+        {
+            DispelAt(ctx, *ctx.target);
+        }
         return SpellHandlerOutcome<void>::Return();
     }
 }
@@ -99,6 +120,7 @@ uint32 Priest::RegisterDispelMagic(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterRanks<CheckCastHook>(registry, DISPEL_MAGIC_SPELL, &DispelMagicCheck);
     rows += RegisterRanks<DummyEffectHook>(registry, DISPEL_MAGIC_SPELL, &DispelMagicEffect);
+    rows += RegisterRanks<CastStartHook>(registry, DISPEL_MAGIC_SPELL, &DispelMagicStart);
     return rows;
 }
 

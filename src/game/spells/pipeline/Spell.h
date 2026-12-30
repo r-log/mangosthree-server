@@ -508,6 +508,8 @@ class Spell
         {
             return  m_spellInfo->HasAttribute(SPELL_ATTR_RANGED);
         }
+        /// Whether this cast was triggered, not one its caster began himself.
+        bool IsTriggeredCast() const { return m_IsTriggeredSpell; }
         bool IsChannelActive() const { return m_caster->GetUInt32Value(UNIT_CHANNEL_SPELL) != 0; }
         bool IsMeleeAttackResetSpell() const { return !m_IsTriggeredSpell && m_spellInterrupts && (m_spellInterrupts->InterruptFlags & SPELL_INTERRUPT_FLAG_AUTOATTACK);  }
 

@@ -89,6 +89,10 @@ struct DummyEffectContext
     /// a caster that is no player and for a broken weapon.
     uint32 TemporaryEnchantOf(WeaponAttackType hand) const;
 
+    /// Whether the cast the effect belongs to was triggered, so that no CastStart hook ran for it; true outside a
+    /// cast.
+    bool CastIsTriggered() const;
+
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
     Item* castItem;                                 ///< the item the spell is cast from; NULL when none

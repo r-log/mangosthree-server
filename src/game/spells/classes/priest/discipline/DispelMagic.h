@@ -33,10 +33,10 @@
  * @brief Dispel Magic, Absolution and Glyph of Dispel Magic: at which units the priest may cast Dispel Magic, which
  * dispel it casts at each, and when and how much the glyph heals: the leaves of DispelMagic.cpp.
  *
- * DispelMagic.cpp registers two rows on Dispel Magic (527). Its check-cast row refuses a cast at a friendly unit other
- * than the priest himself while he does not hold Absolution (33167) (DispelMagicRefused). Its dummy-effect row has
- * the priest cast, triggered, at the unit the dummy lands on, the dispel the 4.3.4 client's data and the retail sniff
- * name for it (DispelMagicSpell): 97690 at himself or a friendly unit, which takes two harmful magic effects off it,
+ * DispelMagic.cpp registers three rows on Dispel Magic (527). Its check-cast row refuses a cast at a friendly unit
+ * other than the priest himself while he does not hold Absolution (33167) (DispelMagicRefused). Its cast-start row has
+ * the priest cast, triggered, at the cast's unit target, before 527 goes off (its dummy-effect row does it for a
+ * triggered 527, which has no cast start), the dispel the 4.3.4 client's data and the retail sniff name for it (DispelMagicSpell): 97690 at himself or a friendly unit, which takes two harmful magic effects off it,
  * 97691 at any other unit, which takes one helpful magic effect off it. With Glyph of Dispel Magic (55677) on him, a
  * 97690 that took at least one effect off (DummyEffectContext::CastTriggeredDispel, GlyphOfDispelMagicHeals) is
  * followed by 56131 at the same unit, healing it for the glyph's effect 0 value (3) in percent of its maximum health
@@ -45,8 +45,8 @@
 
 namespace Priest
 {
-    /// Registers Dispel Magic's rows on `registry`: its check-cast row and its dummy-effect row; answers 2, the rows
-    /// registered.
+    /// Registers Dispel Magic's rows on `registry`: its check-cast, dummy-effect and cast-start rows; answers 3, the
+    /// rows registered.
     uint32 RegisterDispelMagic(SpellHandlerRegistry& registry);
 
     /// Whether Dispel Magic is refused at a unit: one friendly to the priest (`friendly`) other than himself (`self`

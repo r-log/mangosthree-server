@@ -53,6 +53,9 @@ struct CastStartContext
     /// The caster casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura, so it does not
     /// travel at this cast's spell's speed: a spell that has no speed of its own lands at once.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// The caster casts the dispel `spellId` at `to` as CastTriggered casts it, and answers the stacks of `to`'s auras
+    /// it took off (DispelWatch), as DummyEffectContext::CastTriggeredDispel does.
+    uint32 CastTriggeredDispel(Unit& to, uint32 spellId);
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
