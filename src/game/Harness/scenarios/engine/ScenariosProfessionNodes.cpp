@@ -584,7 +584,7 @@ namespace Harness
             }
 
         private:
-            /// A pool of its own (no mother) with more veins than its limit, all on this map and at least 120 s.
+            /// A pool of its own (no mother) with one of its veins up, all in one zone of this map and at least 120 s.
             uint16 FindPool()
             {
                 for (uint32 id = 1; id < kPoolEntries && id < sPoolMgr.GetPoolTemplates().size(); ++id)
@@ -595,10 +595,18 @@ namespace Harness
                         continue;
                     }
                     std::vector<uint32> const spots = Spots(pool);
-                    bool veins = spots.size() > sPoolMgr.GetPoolTemplate(pool).MaxLimit;
+                    bool veins = spots.size() > 1 && sPoolMgr.GetPoolTemplate(pool).MaxLimit == 1;
+                    uint32 zone = 0;
                     for (uint32 guid : spots)
                     {
                         veins = veins && SkillOfSpawn(guid) == SKILL_MINING && sObjectMgr.GetGOData(guid)->spawntimesecs >= 120;
+                        if (veins)
+                        {
+                            GameObjectData const& at = *sObjectMgr.GetGOData(guid);
+                            uint32 const here = GetMap()->GetTerrain()->GetZoneId(at.posX, at.posY, at.posZ);
+                            veins = here && (!zone || here == zone);
+                            zone = here;
+                        }
                     }
                     if (veins)
                     {
@@ -685,6 +693,7 @@ namespace Harness
                 std::vector<uint32> const spots = Spots(pool);
                 int64 left = -1;
                 bool placed = false;
+                std::string seen;
                 for (uint32 guid : spots)
                 {
                     if (m_up.count(guid) || !Up().IsSpawnedObject<GameObject>(guid))
@@ -695,6 +704,8 @@ namespace Harness
                     GameObject* node = GetMap()->GetGameObject(ObjectGuid(HIGHGUID_GAMEOBJECT, data->id, guid));
                     time_t const at = node ? node->GetRespawnTime() : state.GetGORespawnTime(guid);
                     left = at ? int64(at - WorldClock::NowUnix()) : 0;
+                    seen += std::string(node ? ", object" : ", no object") + ", state " +
+                            Num(node ? int64(node->getLootState()) : -1);
                     placed = GetMap()->IsCellLoaded(data->posX, data->posY) == beside;
                 }
                 sPoolMgr.SetExcludeObject<GameObject>(pool, m_taken, false);
@@ -708,7 +719,7 @@ namespace Harness
                     m_broken = std::string(name) + ": the follower's cell was not as staged";
                 }
                 uint32 const expected = m_normal * 2 / 3;
-                return Judge(name, Near(left, expected), Num(left) + " of " + Num(m_normal));
+                return Judge(name, Near(left, expected), Num(left) + " of " + Num(m_normal) + seen);
             }
 
             std::set<uint32> m_up;
