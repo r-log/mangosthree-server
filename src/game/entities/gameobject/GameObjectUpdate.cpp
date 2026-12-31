@@ -41,6 +41,7 @@
 #include "maps/GatheringActivity.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/unit/UnitCasting.h"
+#include <list>
 #include <memory>
 
 /**
@@ -204,6 +205,22 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                             // battlegrounds gameobjects has data2 == 0 && data5 == 3
                             radius = float(goInfo->trap.cooldown);
                         }
+                    }
+
+                    if (IsTrapForFriends())
+                    {
+                        std::list<Unit*> friends;
+                        MaNGOS::AnyFriendlyUnitInObjectRangeCheck near_check(this, radius);
+                        MaNGOS::UnitListSearcher<MaNGOS::AnyFriendlyUnitInObjectRangeCheck> finder(friends, near_check);
+                        Cell::VisitWorldObjects(this, finder, radius);
+                        for (Unit* warmed : friends)
+                        {
+                            if (warmed->GetTypeId() == TYPEID_PLAYER)
+                            {
+                                Use(warmed);
+                            }
+                        }
+                        break;
                     }
 
                     // Should trap trigger?

@@ -177,7 +177,8 @@ void GameObject::Use(Unit* user)
             }
 
             Unit* owner = GetOwner();
-            Unit* caster = owner ? owner : user;
+            // what a fire gives reaches the friends around the one it warms, not those around whoever lit it
+            Unit* caster = owner && !IsTrapForFriends() ? owner : user;
 
             GameObjectInfo const* goInfo = GetGOInfo();
             float radius = float(goInfo->trap.radius);

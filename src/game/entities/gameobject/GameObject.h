@@ -280,6 +280,9 @@ class GameObject : public WorldObject
 
         void SummonLinkedTrapIfAny();
         void TriggerLinkedGameObject(Unit* target);
+        /// Whether this trap gives an aura to the friends around it, as a campfire's warmth: friendly players set it off,
+        /// each for himself.
+        bool IsTrapForFriends() const;
 
         // Destructible GO handling
         void DealGameObjectDamage(uint32 damage, uint32 spell, Unit* caster);

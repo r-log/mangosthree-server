@@ -869,6 +869,23 @@ void GameObject::SummonLinkedTrapIfAny()
 }
 
 /**
+ * @brief Tells a trap whose spell is an aura for all friends around from one that waits for an enemy.
+ *
+ * @return True for such a trap; otherwise, false.
+ */
+bool GameObject::IsTrapForFriends() const
+{
+    if (GetGoType() != GAMEOBJECT_TYPE_TRAP)
+    {
+        return false;
+    }
+    SpellEntry const* spell = sSpellStore.LookupEntry(GetGOInfo()->trap.spellId);
+    SpellEffectEntry const* effect = spell ? spell->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+    return effect && effect->Effect == SPELL_EFFECT_APPLY_AURA &&
+           effect->ImplicitTarget_1 == TARGET_ALL_FRIENDLY_UNITS_AROUND_CASTER;
+}
+
+/**
  * @brief Triggers the linked trap game object against a target.
  *
  * @param target The unit activating the trap.
