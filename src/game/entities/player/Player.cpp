@@ -3626,29 +3626,7 @@ bool Player::isAllowedToLoot(Creature const* creature) const
         return false;
     }
 
-    if (Player* recipient = creature->GetLootRecipient())
-    {
-        if (recipient == this)
-        {
-            return true;
-        }
-
-        if (Group* otherGroup = recipient->GetGroup())
-        {
-            Group const* thisGroup = GetGroup();
-            if (!thisGroup)
-            {
-                return false;
-            }
-
-            return thisGroup == otherGroup;
-        }
-        return false;
-    }
-    else // prevent other players from looting if the recipient got disconnected
-    {
-        return !creature->HasLootRecipient();
-    }
+    return KillLoot::Permission(*this, *creature) != NONE_PERMISSION;
 }
 
 

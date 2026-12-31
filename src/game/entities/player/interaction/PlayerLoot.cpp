@@ -412,6 +412,14 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
                     return;
                 }
 
+                // somebody else's kill opens for nobody else; the skinning of a corpse is not the kill's
+                if (loot_type != LOOT_SKINNING && !creature->lootForSkin &&
+                    KillLoot::Permission(*this, *creature) == NONE_PERMISSION)
+                {
+                    SendLootRelease(guid);
+                    return;
+                }
+
                 if (creature->lootForPickPocketed)
                 {
                     creature->lootForPickPocketed = false;
@@ -479,43 +487,7 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
                 // set group rights only for loot_type != LOOT_SKINNING
                 else
                 {
-                    if (Group* group = creature->GetGroupLootRecipient())
-                    {
-                        if (group == GetGroup())
-                        {
-                            if (group->GetLootMethod() == FREE_FOR_ALL)
-                            {
-                                permission = ALL_PERMISSION;
-                            }
-                            else if (group->GetLooterGuid() == GetObjectGuid())
-                            {
-                                if (group->GetLootMethod() == MASTER_LOOT)
-                                {
-                                    permission = MASTER_PERMISSION;
-                                }
-                                else
-                                {
-                                    permission = ALL_PERMISSION;
-                                }
-                            }
-                            else
-                            {
-                                permission = GROUP_PERMISSION;
-                            }
-                        }
-                        else
-                        {
-                            permission = NONE_PERMISSION;
-                        }
-                    }
-                    else if (recipient == this)
-                    {
-                        permission = OWNER_PERMISSION;
-                    }
-                    else
-                    {
-                        permission = NONE_PERMISSION;
-                    }
+                    permission = KillLoot::Permission(*this, *creature);
                 }
             }
             break;

@@ -26,7 +26,8 @@
 /**
  * @file ScenariosLootOwnLists.cpp
  * @brief What is each player's own of a loot (4793, 4794): a party-wide, a conditional, a currency and a quest item
- * are taken only by who has them in his list; a saved container and a mail's loot still give all they hold.
+ * are taken only by who has them in his list; a saved container and a mail's loot still give all they hold. And whose
+ * a kill's loot is (4796): nobody else opens its corpse or takes from it.
  */
 
 #include "Harness/Scenario.h"
@@ -322,9 +323,160 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// 4796: a kill of two under master loot and a kill of one alone. A stranger opens both and sends slot and
+        /// money, a member who left the group does so with his window open, a member sends the slot that is the
+        /// master's to give: nothing moves and his looting ends. Those whose kills they are still get everything, and
+        /// only to them a corpse sparkles, a friend who joins the lone killer afterwards included.
+        class OthersKill : public OwnListScenario
+        {
+        public:
+            OthersKill() : OwnListScenario("loot-kill-of-others", 4796) {}
+
+            void Prepare() override
+            {
+                Player* master = Stand(0.0f, 1, false);
+                Player* member = Stand(1.0f, 1, false);
+                Player* stranger = Stand(-1.0f, 1, false);
+                Player* lone = Stand(2.0f, 1, false);
+                if (!master || !member || !stranger || !lone)
+                {
+                    Verdict("stranger=INVALID(spawn failed)");
+                    return;
+                }
+
+                // a registered party with no rows: the load sets its id and ends at its unknown leader
+                std::unique_ptr<Group> group(new Group());
+                GroupDataRow row;
+                row.groupId = 0x00F00003;
+                group->LoadGroupFromDB(row);
+                sGroupRegistry.Add(group.get());
+                group->SetLootMethod(MASTER_LOOT);
+                group->SetLooterGuid(master->GetObjectGuid());
+                master->SetGroup(group.get(), 0);
+                member->SetGroup(group.get(), 0);
+
+                Verdict(Run(*group, *master, *member, *stranger, *lone));
+
+                master->SetGroup(NULL);
+                member->SetGroup(NULL);
+                sGroupRegistry.Remove(group.get());
+            }
+
+        private:
+            /// A corpse of `killer`'s with its money and, at slot 0, a cloth at the threshold.
+            Creature* Kill(Player& killer, float off, uint32 gold)
+            {
+                Creature* c = Spawn(kCorpse, OL.x + 2.0f, OL.y + off, Ground(OL.x + 2.0f, OL.y + off, OL.z), 3.14f);
+                if (c)
+                {
+                    c->SetLootRecipient(&killer);
+                    c->SetDeathState(JUST_DIED);
+                    c->lootForBody = true;                  // its loot is put there by hand
+                    c->loot.clear();
+                    c->loot.AddItem(LootStoreItem(2589, LOOT_ITEM_TYPE_ITEM, 100.0f, 0, 0, 1, 1));
+                    c->loot.gold = gold;
+                }
+                return c;
+            }
+
+            static void Money(Player& p)
+            {
+                WorldPacket data(CMSG_LOOT_MONEY, 0);
+                LootHandlers::HandleLootMoney(*SessionOf(p), data);
+            }
+
+            static bool Looting(Player& p)
+            {
+                return p.HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_LOOTING) || p.GetLootGuid();
+            }
+
+            static void Reach(Player& p, Creature& c)
+            {
+                p.SendLoot(c.GetObjectGuid(), LOOT_CORPSE);
+                Take(p, 0);
+                Take(p, 1);
+                Money(p);
+            }
+
+            std::string Run(Group& group, Player& master, Player& member, Player& stranger, Player& lone)
+            {
+                Creature* shared = Kill(master, 0.0f, 1000);
+                Creature* own = Kill(lone, 1.5f, 100);
+                if (!shared || !own)
+                {
+                    return "stranger=INVALID(no corpse)";
+                }
+                shared->loot.AddItem(LootStoreItem(2592, LOOT_ITEM_TYPE_ITEM, 100.0f, 0, 0, 1, 1));
+                shared->loot.items.back().is_underthreshold = true;     // slot 1, anybody's of the group
+                uint64 const strangerHad = stranger.GetMoney(), masterHad = master.GetMoney();
+                uint64 const memberHad = member.GetMoney(), loneHad = lone.GetMoney();
+
+                Reach(stranger, *shared);
+                Reach(stranger, *own);
+                uint32 const stolen = Held(stranger, 2589) + Held(stranger, 2592);
+                uint64 const pocketed = stranger.GetMoney() - strangerHad;
+
+                // his right ends with the window open
+                bool ended = true;
+                for (bool money : { false, true })
+                {
+                    member.SendLoot(shared->GetObjectGuid(), LOOT_CORPSE);
+                    member.SetGroup(NULL);
+                    if (money)
+                    {
+                        Money(member);
+                    }
+                    else
+                    {
+                        Take(member, 1);
+                    }
+                    ended = ended && !Looting(member);
+                    member.SetGroup(&group, 0);
+                }
+                bool const gone = ended && !Held(member, 2592) && member.GetMoney() == memberHad;
+
+                lone.SetGroup(&group, 0);
+                bool const sparkle = master.isAllowedToLoot(shared) && member.isAllowedToLoot(shared) &&
+                                     !stranger.isAllowedToLoot(shared) && lone.isAllowedToLoot(own) &&
+                                     !member.isAllowedToLoot(own);
+                lone.SetGroup(NULL);
+
+                master.SendLoot(shared->GetObjectGuid(), LOOT_CORPSE);
+                member.SendLoot(shared->GetObjectGuid(), LOOT_CORPSE);
+                Take(member, 0);                                        // the master's to give
+                bool const kept = !Held(member, 2589) && !Looting(member);
+                member.SendLoot(shared->GetObjectGuid(), LOOT_CORPSE);
+                Take(member, 1);
+                Money(member);
+                WorldPacket give(CMSG_LOOT_MASTER_GIVE, 17);
+                give << shared->GetObjectGuid() << uint8(0) << master.GetObjectGuid();
+                LootHandlers::HandleLootMasterGive(*SessionOf(master), give);
+                uint64 const paid = (master.GetMoney() - masterHad) + (member.GetMoney() - memberHad);
+                uint32 const given = Held(master, 2589), taken = Held(member, 2592);
+                member.GetSession()->DoLootRelease(shared->GetObjectGuid());
+                master.GetSession()->DoLootRelease(shared->GetObjectGuid());
+
+                Reach(lone, *own);
+                lone.GetSession()->DoLootRelease(own->GetObjectGuid());
+                bool const alone = Held(lone, 2589) == 1 && lone.GetMoney() - loneHad == 100;
+
+                return Judge("stranger", !stolen && !pocketed, "items " + Num(stolen) + ", money " + Num(pocketed)) + " | " +
+                       Judge("left", gone, "nothing for him once out " + Num(gone)) + " | " +
+                       Judge("sparkle", sparkle, "for the killers alone " + Num(sparkle)) + " | " +
+                       Judge("above", kept, "kept for the master " + Num(kept)) + " | " +
+                       Judge("group", given == 1 && taken == 1 && paid == 1000,
+                             "given " + Num(given) + ", taken " + Num(taken) + ", money " + Num(paid) + " of 1000") + " | " +
+                       Judge("lone", alone, "item and money " + Num(alone));
+            }
+        };
+    }
+
     void RegisterLootOwnListsScenarios(Runner& r)
     {
         r.Register(new ListedOnly());
         r.Register(new SavedAndMailed());
+        r.Register(new OthersKill());
     }
 }

@@ -56,6 +56,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
     ObjectGuid lguid = player->GetLootGuid();
     Loot* loot = nullptr;
     Item* lootedItem = nullptr;                                     // the container or material the loot is in
+    Creature const* killed = NULL;                                  // set where a creature's own loot is taken
     uint8 lootSlot = 0;
 
     recv_data >> lootSlot;
@@ -111,6 +112,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
         }
 
         loot = &creature->loot;
+        killed = creature;
     }
 
     /* Checking if the loot is looted and if the guid is an item. If it is, it will release the loot. */
@@ -130,6 +132,13 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
     if (!item)
     {
         player->SendEquipError(EQUIP_ERR_ALREADY_LOOTED, NULL, NULL);
+        return;
+    }
+
+    // the right to the corpse can end while its window is open; a slot of his own list is no shared one
+    if (killed && !KillLoot::MayTake(*player, *killed, qitem || ffaitem || currency ? NULL : item))
+    {
+        session.DoLootRelease(lguid);
         return;
     }
 
@@ -286,6 +295,12 @@ void LootHandlers::HandleLootMoney(WorldSession& session, WorldPacket & /*recv_d
 
             if (ok_loot && InReach(*pCreature, *session.GetPlayer(), INTERACTION_DISTANCE))
             {
+                if (!KillLoot::MayTake(*player, *pCreature))
+                {
+                    session.DoLootRelease(guid);
+                    return;
+                }
+
                 pLoot = &pCreature->loot;
                 if (pCreature->IsAlive())
                 {
@@ -459,7 +474,8 @@ void LootHandlers::HandleLootMasterGive(WorldSession& session, WorldPacket& recv
     if (session.GetPlayer()->GetLootGuid().IsCreatureOrVehicle())
     {
         Creature* pCreature = session.GetPlayer()->GetMap()->GetCreature(lootguid);
-        if (!pCreature)
+        // the corpse can be the kill of a group he has left since
+        if (!pCreature || KillLoot::Permission(*session.GetPlayer(), *pCreature) != MASTER_PERMISSION)
         {
             return;
         }

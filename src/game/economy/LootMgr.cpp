@@ -27,6 +27,7 @@
 #include "TailoringCloth.h"
 #include "Log/Log.h"
 #include "social/groups/Group.h"
+#include "entities/creature/Creature.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/item/Item.h"
 #include "entities/player/Player.h"
@@ -1087,4 +1088,44 @@ static bool HasConditionalDropForPlayer(LootTemplate const& lootTemplate, LootTe
         }
 
     return false;
+}
+
+PermissionTypes KillLoot::Permission(Player const& player, Creature const& creature)
+{
+    if (Group const* group = creature.GetGroupLootRecipient())
+    {
+        if (group != player.GetGroup())
+        {
+            return NONE_PERMISSION;
+        }
+        if (group->GetLootMethod() == FREE_FOR_ALL)
+        {
+            return ALL_PERMISSION;
+        }
+        if (group->GetLooterGuid() != player.GetObjectGuid())
+        {
+            return GROUP_PERMISSION;
+        }
+        return group->GetLootMethod() == MASTER_LOOT ? MASTER_PERMISSION : ALL_PERMISSION;
+    }
+    return creature.GetLootRecipient() == &player ? OWNER_PERMISSION : NONE_PERMISSION;
+}
+
+bool KillLoot::MayTake(Player const& player, Creature const& creature, LootItem const* item)
+{
+    // a living creature's pockets and a skinned corpse's loot are not the kill's
+    if (creature.IsAlive() || creature.lootForSkin)
+    {
+        return true;
+    }
+
+    PermissionTypes const permission = Permission(player, creature);
+    if (permission == NONE_PERMISSION)
+    {
+        return false;
+    }
+
+    // under master loot a slot at or over the threshold is the master's to give
+    return !item || item->is_underthreshold || permission != GROUP_PERMISSION ||
+           creature.GetGroupLootRecipient()->GetLootMethod() != MASTER_LOOT;
 }

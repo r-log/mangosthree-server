@@ -39,6 +39,7 @@
 #include <vector>
 
 class Player;
+class Creature;
 class WorldObject;
 
 #define MAX_NR_LOOT_ITEMS 16
@@ -266,5 +267,14 @@ struct LootView
     LootView(Loot& _loot, Player const* _viewer, PermissionTypes _permission = ALL_PERMISSION)
         : loot(_loot), viewer(_viewer), permission(_permission) {}
 };
+
+/// Whose a dead creature's loot is: the one question the opening of its corpse and every take from it ask.
+namespace KillLoot
+{
+    /// What the kill's loot rules give `player` on the corpse: NONE_PERMISSION where the kill is somebody else's.
+    PermissionTypes Permission(Player const& player, Creature const& creature);
+    /// Whether he may take from the creature's loot now: its money with no `item`, else that shared slot.
+    bool MayTake(Player const& player, Creature const& creature, LootItem const* item = NULL);
+}
 
 #endif
