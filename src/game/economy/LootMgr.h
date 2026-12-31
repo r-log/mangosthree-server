@@ -217,12 +217,16 @@ struct Loot
         LootItem* LootItemInSlot(uint32 lootslot, Player* player, QuestItem** qitem = NULL, QuestItem** ffaitem = NULL, QuestItem** conditem = NULL, QuestItem** currency = NULL);
         uint32 GetMaxSlotInLootFor(Player* player) const;
 
+        /// Puts what is the player's own of the loot (quest, currency, party-wide, conditional items) in his lists.
+        void FillNotNormalLootFor(Player* player);
+        /// An item of a saved container's loot: its owner's, listed for him where it needs a list.
+        void AddSavedItem(LootItem const& item, uint32 ownerGuidLow);
+
         WorldObject const* GetLootTarget() const { return m_lootTarget; }
         /// Whether the entry is one the team the loot is being filled for can use.
         bool SuitsTeam(LootStoreItem const& item) const;
 
     private:
-        void FillNotNormalLootFor(Player* player);
         /// Rolls each tailor's extra cloth (TailoringCloth.h) and lists a copy of the cloth for each who won.
         void AddTailorCloth(std::vector<Player*> const& players);
         QuestItemList* FillCurrencyLoot(Player* player);

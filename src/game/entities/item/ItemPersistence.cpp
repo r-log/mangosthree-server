@@ -411,7 +411,7 @@ void Item::LoadLootFromDB(LoginItemLootRow const& row)
             return;
         }
 
-        loot.items.push_back(LootItem(item_id, type, item_amount, item_suffix, item_propid));
+        loot.AddSavedItem(LootItem(item_id, type, item_amount, item_suffix, item_propid), GetOwnerGuid().GetCounter());
     }
     // currency case
     else //if (type == LOOT_ITEM_TYPE_CURRENCY)
@@ -423,10 +423,8 @@ void Item::LoadLootFromDB(LoginItemLootRow const& row)
             return;
         }
 
-        loot.items.push_back(LootItem(item_id, type, item_amount));
+        loot.AddSavedItem(LootItem(item_id, type, item_amount), GetOwnerGuid().GetCounter());
     }
-
-    ++loot.unlootedCount;
 
     SetLootState(ITEM_LOOT_UNCHANGED);
 }

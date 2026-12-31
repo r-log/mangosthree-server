@@ -399,6 +399,22 @@ static bool IsCloth(LootItem const& item)
     return proto && proto->Class == ITEM_CLASS_TRADE_GOODS && proto->SubClass == ITEM_SUBCLASS_CLOTH;
 }
 
+void Loot::AddSavedItem(LootItem const& item, uint32 ownerGuidLow)
+{
+    QuestItemMap* lists = item.currency ? &m_playerCurrencies : item.freeforall ? &m_playerFFAItems : NULL;
+    if (lists)
+    {
+        QuestItemList*& mine = (*lists)[ownerGuidLow];
+        if (!mine)
+        {
+            mine = new QuestItemList();
+        }
+        mine->push_back(QuestItem(uint8(items.size())));
+    }
+    items.push_back(item);
+    ++unlootedCount;
+}
+
 void Loot::AddTailorCloth(std::vector<Player*> const& players)
 {
     uint32 const rolled = uint32(items.size());             // the copies come after what the creature rolled
@@ -793,67 +809,34 @@ LootItem* Loot::LootItemInSlot(uint32 lootSlot, Player* player, QuestItem** qite
                 *qitem = qitem2;
             }
             item = &m_questItems[qitem2->index];
-            is_looted = qitem2->is_looted;
+            is_looted = qitem2->is_looted || item->is_looted;    // one for all is gone once anybody has it
         }
     }
     else
     {
         item = &items[lootSlot];
         is_looted = item->is_looted;
-        if (item->currency)
+
+        // a currency, a party-wide and a conditional item are there only for who has them in his own list
+        QuestItemMap const* lists = item->currency ? &m_playerCurrencies
+                                    : item->freeforall ? &m_playerFFAItems
+                                    : item->conditionId ? &m_playerNonQuestNonFFANonCurrencyConditionalItems : NULL;
+        if (lists)
         {
-            QuestItemMap::const_iterator itr = m_playerCurrencies.find(player->GetGUIDLow());
-            if (itr != m_playerCurrencies.end())
+            QuestItem** const found = item->currency ? currency : item->freeforall ? ffaitem : conditem;
+            is_looted = true;
+            QuestItemMap::const_iterator itr = lists->find(player->GetGUIDLow());
+            if (itr != lists->end())
             {
-                for (QuestItemList::const_iterator iter = itr->second->begin(); iter != itr->second->end(); ++iter)
+                for (QuestItem& entry : *itr->second)
                 {
-                    if (iter->index == lootSlot)
+                    if (entry.index == lootSlot)
                     {
-                        QuestItem* currency2 = (QuestItem*) & (*iter);
-                        if (currency)
+                        if (found)
                         {
-                            *currency = currency2;
+                            *found = &entry;
                         }
-                        is_looted = currency2->is_looted;
-                        break;
-                    }
-                }
-            }
-        }
-        else if (item->freeforall)
-        {
-            is_looted = item->tailorCopy || is_looted;      // a tailor's extra is there only for who has it listed
-            QuestItemMap::const_iterator itr = m_playerFFAItems.find(player->GetGUIDLow());
-            if (itr != m_playerFFAItems.end())
-            {
-                for (QuestItemList::const_iterator iter = itr->second->begin(); iter != itr->second->end(); ++iter)
-                    if (iter->index == lootSlot)
-                    {
-                        QuestItem* ffaitem2 = (QuestItem*) & (*iter);
-                        if (ffaitem)
-                        {
-                            *ffaitem = ffaitem2;
-                        }
-                        is_looted = ffaitem2->is_looted;
-                        break;
-                    }
-            }
-        }
-        else if (item->conditionId)
-        {
-            QuestItemMap::const_iterator itr = m_playerNonQuestNonFFANonCurrencyConditionalItems.find(player->GetGUIDLow());
-            if (itr != m_playerNonQuestNonFFANonCurrencyConditionalItems.end())
-            {
-                for (QuestItemList::const_iterator iter = itr->second->begin(); iter != itr->second->end(); ++iter)
-                {
-                    if (iter->index == lootSlot)
-                    {
-                        QuestItem* conditem2 = (QuestItem*) & (*iter);
-                        if (conditem)
-                        {
-                            *conditem = conditem2;
-                        }
-                        is_looted = conditem2->is_looted;
+                        is_looted = entry.is_looted || item->is_looted;
                         break;
                     }
                 }

@@ -489,7 +489,8 @@ void LootHandlers::HandleLootMasterGive(WorldSession& session, WorldPacket& recv
     }
 
     LootItem& item = pLoot->items[slotid];
-    if (item.tailorCopy)                                    // a tailor's extra is nobody's to hand out
+    // a party-wide item is each player's own, and what was taken is gone: neither is there to hand out
+    if (item.freeforall || item.is_looted)
     {
         return;
     }
