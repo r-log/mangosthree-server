@@ -68,10 +68,16 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
 
     DropStoppedRitualHelpers();
 
-    if (onlySeenBy && !GetMap()->GetPlayer(onlySeenBy))      // its one viewer left the map
+    if (onlySeenBy)
     {
-        Delete();
-        return;
+        Player const* viewer = GetMap()->GetPlayer(onlySeenBy);
+        bool const over = m_lootState == GO_ACTIVATED && m_respawnTime > 0 && m_respawnTime <= WorldClock::NowUnix();
+        // its one viewer left the map, or its time is up and the window it was opened in is closed
+        if (!viewer || (over && viewer->GetLootGuid() != GetObjectGuid()))
+        {
+            Delete();
+            return;
+        }
     }
 
     switch (m_lootState)

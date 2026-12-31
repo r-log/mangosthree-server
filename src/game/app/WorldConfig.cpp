@@ -384,8 +384,8 @@ void World::LoadConfigSettings(bool reload)
     setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_YELLOW_DISTANCE,    "Archaeology.Survey.YellowDistance", 80.0f);
     setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_TOOL_CONE,          "Archaeology.Survey.Cone", 45.0f);
     setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_RED_TOOL_CONE,      "Archaeology.Survey.RedCone", 56.0f);
-    setConfig(CONFIG_UINT32_ARCHAEOLOGY_TOOL_SECONDS,         "Archaeology.Survey.ToolSeconds", 10);
-    setConfig(CONFIG_UINT32_ARCHAEOLOGY_FIND_SECONDS,         "Archaeology.Find.Seconds", 60);
+    setConfigMin(CONFIG_UINT32_ARCHAEOLOGY_TOOL_SECONDS,      "Archaeology.Survey.ToolSeconds", 10, 1);
+    setConfigMin(CONFIG_UINT32_ARCHAEOLOGY_FIND_SECONDS,      "Archaeology.Find.Seconds", 60, 1);
     setConfigMinMax(CONFIG_UINT32_ARCHAEOLOGY_RARE_CHANCE,    "Archaeology.RareChance", 5, 0, 100);
     setConfigMinMax(CONFIG_UINT32_ARCHAEOLOGY_DONE_RACE_WEIGHT, "Archaeology.SolvedRaceSiteWeight", 50, 0, 100);
 

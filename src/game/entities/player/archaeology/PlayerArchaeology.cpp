@@ -82,7 +82,9 @@ namespace
         }
         if (player.IsInWorld())
         {
-            if (GameObject* object = player.GetMap()->GetGameObject(guid))
+            GameObject* object = player.GetMap()->GetGameObject(guid);
+            // the guid is one of the map it was made on: on another it may name somebody else's
+            if (object && object->onlySeenBy == player.GetObjectGuid())
             {
                 object->SetRespawnTime(0);
                 object->Delete();

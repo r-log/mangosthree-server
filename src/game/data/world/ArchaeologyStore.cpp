@@ -57,13 +57,14 @@ namespace
     };
 
     /// The Archaeology a rare artifact is offered from. The client's tables do not carry it; the values
-    /// are a guide's of January 2011, and the rares of the later patches have none recorded.
+    /// are a guide's of January 2011, and of January 2012 for the turtle shell (628). The other five rares of
+    /// the later patches have none recorded: they come to every archaeologist of their race.
     RareSkill const RareSkills[] =
     {
         { 106, 75 }, { 173, 150 }, { 175, 150 }, { 187, 225 }, { 189, 150 }, { 195, 450 }, { 205, 250 },
         { 207, 450 }, { 213, 150 }, { 237, 300 }, { 256, 300 }, { 258, 300 }, { 264, 375 }, { 295, 375 },
         { 297, 375 }, { 313, 150 }, { 315, 450 }, { 317, 450 }, { 319, 450 }, { 329, 525 }, { 349, 450 },
-        { 351, 450 }, { 353, 450 }, { 355, 450 }, { 357, 450 }, { 359, 450 },
+        { 351, 450 }, { 353, 450 }, { 355, 450 }, { 357, 450 }, { 359, 450 }, { 628, 450 },
     };
 
     uint32 RareSkillOf(uint32 project)

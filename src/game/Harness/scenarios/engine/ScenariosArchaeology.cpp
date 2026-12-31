@@ -26,7 +26,7 @@
 /**
  * @file ScenariosArchaeology.cpp
  * @brief Archaeology: dig sites and projects, surveys, finds, solving, history, achievements and unlearning
- *        (4740 to 4747). The dig site and the places surveyed from are taken from the loaded catalog.
+ *        (4740 to 4745). The dig site and the places surveyed from are taken from the loaded catalog.
  */
 
 #include "Harness/Scenario.h"
@@ -360,7 +360,7 @@ namespace Harness
         };
 
         /// 4741: a survey outside the sites is refused; inside, the tool is red, yellow or green by distance and
-        /// faces the find within its cone; near enough the find shows, for its finder alone.
+        /// faces the find within its cone; near enough the find shows, for its finder alone, who alone can loot it.
         class Surveying : public DigScenario
         {
         public:
@@ -398,11 +398,17 @@ namespace Harness
                     bool const shown = find && find->GetEntry() == due;
                     bool const own = find && find->IsVisibleForInState(p, p, false);
                     bool const hidden = find && !find->IsVisibleForInState(other, other, false);
+                    if (find)
+                    {
+                        other->SendLoot(find->GetObjectGuid(), LOOT_CORPSE);
+                    }
+                    bool const kept = !other->GetLootGuid();
                     Done(Judge("outside", m_outside == SPELL_FAILED_NOT_HERE, "answer " + Num(m_outside)) + " | " +
                          Judge("tools", m_red && m_yellow && m_green,
                                "red " + Num(m_red) + ", yellow " + Num(m_yellow) + ", green " + Num(m_green)) + " | " +
-                         Judge("find", shown && own && hidden,
-                               "shown " + Num(shown) + ", owner " + Num(own) + ", hidden from another " + Num(hidden)));
+                         Judge("find", shown && own && hidden && kept,
+                               "shown " + Num(shown) + ", owner " + Num(own) + ", hidden from another " + Num(hidden) +
+                               ", not looted by another " + Num(kept)));
                 });
             }
 
@@ -705,6 +711,60 @@ namespace Harness
             uint32 m_project = 0;
             ResearchPayment m_payment;
         };
+
+        /// 4745: a solve's skill opens the continent it reaches: from 298 a common artifact brings 303 and with it
+        /// the dig sites of Outland, which ask 300.
+        class SolveOpensContinent : public DigScenario
+        {
+        public:
+            SolveOpensContinent() : DigScenario("arch-solve-opens-a-continent", 4745) {}
+
+            void Prepare() override
+            {
+                m_who = Digger(80, 298);
+                for (auto const& [id, project] : Catalog().projects)
+                {
+                    if (!project.rare && project.fragments && project.fragments <= 200)
+                    {
+                        m_project = id;
+                        break;
+                    }
+                }
+                Player* p = Of(m_who);
+                if (!p || !m_project)
+                {
+                    Done("opens=INVALID(spawn or project failed)");
+                    return;
+                }
+                At(500, [this]()
+                {
+                    Player* p = Of(m_who);
+                    ArchaeologyProject const& project = *Catalog().Project(m_project);
+                    uint32 siteId = 0;
+                    uint8 spot = 0;
+                    PickSurveySite(siteId, spot);
+                    Hold(*p, siteId, spot, m_project);
+                    m_payment.currencyId = Catalog().Branch(project.branch)->currency;
+                    m_payment.currencyCount = project.fragments;
+                    p->ModifyCurrencyCount(m_payment.currencyId, int32(project.fragments));
+                    Cast(*p, project.spell, ObjectGuid(), &m_payment);
+                });
+                At(8000, [this]()
+                {
+                    Player* p = Of(m_who);
+                    uint32 const skill = p->GetPureSkillValue(SKILL_ARCHAEOLOGY);
+                    uint32 const outland = Expected(530, skill, 80);
+                    std::string seen;
+                    bool const due = SitesAsDue(*p, skill, 80, seen);
+                    Done(Judge("opens", skill == 303 && outland && due, "skill " + Num(skill) + ", sites " + seen));
+                });
+            }
+
+        private:
+            ObjectGuid m_who;
+            uint32 m_project = 0;
+            ResearchPayment m_payment;
+        };
     }
 
     void RegisterArchaeologyScenarios(Runner& r)
@@ -714,5 +774,6 @@ namespace Harness
         r.Register(new Finds());
         r.Register(new Solving());
         r.Register(new RareAndBonus());
+        r.Register(new SolveOpensContinent());
     }
 }

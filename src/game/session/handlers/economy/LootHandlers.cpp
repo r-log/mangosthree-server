@@ -151,7 +151,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
         player->SendNotifyLootItemRemoved(lootSlot, true);
         currency->is_looted = true;
         --loot->unlootedCount;
-        PlayerArchaeology::FindTaken(*player, lguid);           // an Archaeology find is its fragments
+        PlayerArchaeology::FindTaken(*player, lguid);           // the first thing taken counts an Archaeology find
         if (lootedItem)
         {
             lootedItem->SetLootState(ITEM_LOOT_CHANGED);            // saved without it, so a relog cannot give it twice
@@ -204,6 +204,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
         }
 
         --loot->unlootedCount;
+        PlayerArchaeology::FindTaken(*player, lguid);
         if (lootedItem)
         {
             lootedItem->SetLootState(ITEM_LOOT_CHANGED);            // saved without it, so a relog cannot give it twice

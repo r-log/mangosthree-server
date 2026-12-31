@@ -820,6 +820,10 @@ bool Player::UpdateSkillPro(uint16 SkillId, int32 Chance, uint32 step)
             learnSkillRewardedSpells(SkillId, new_value);
         }
         GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_REACH_SKILL_LEVEL, SkillId);
+        if (SkillId == SKILL_ARCHAEOLOGY)
+        {
+            PlayerArchaeology::Refresh(*this);              // a solve's points may open the next continent
+        }
         DEBUG_LOG("Player::UpdateSkillPro Chance=%3.1f%% taken", Chance / 10.0);
         return true;
     }
