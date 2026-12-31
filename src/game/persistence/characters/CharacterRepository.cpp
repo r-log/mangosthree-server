@@ -242,6 +242,9 @@ namespace CharacterRepository
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADCUFPROFILES,     "SELECT `id`, `name`, `frameHeight`, `frameWidth`, `sortBy`, `healthText`, `boolOptions`, `topPoint`, `bottomPoint`, `leftPoint`, `topOffset`, `bottomOffset`, `leftOffset` FROM `character_cuf_profiles` WHERE `guid` = '%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADVOIDSTORAGE,    "SELECT `itemId`, `itemEntry`, `slot`, `creatorGuid`, `randomProperty`, `suffixFactor` FROM `character_void_storage` WHERE `playerGuid` = '%u' ORDER BY `slot`, `itemId`", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADITEMREFUNDS,     "SELECT `itemGuid`, `itemEntry`, `playedTime`, `paidMoney`, `paidExtendedCost` FROM `character_item_refund` WHERE `playerGuid` = '%u'", guid);
+        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADARCHAEOLOGYSITES,          "SELECT `site`, `finds`, `spot` FROM `character_archaeology_site` WHERE `guid` = '%u'", guid);
+        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADARCHAEOLOGYPROJECTS,       "SELECT `branch`, `project` FROM `character_archaeology_project` WHERE `guid` = '%u'", guid);
+        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADARCHAEOLOGYHISTORY,        "SELECT `project`, `count`, `first_time` FROM `character_archaeology_history` WHERE `guid` = '%u'", guid);
 
         // The five pet tables: `character_pet` and `character_pet_declinedname` carry an `owner`
         // column and are read directly; `pet_aura`, `pet_spell` and `pet_spell_cooldown` are keyed

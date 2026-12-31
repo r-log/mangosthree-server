@@ -137,6 +137,7 @@ class BattleGround;
 class Pet;
 class AchievementMgr;
 class PlayerTaxi;
+class ArchaeologyMgr;
 class CurrencyMgr;
 class HonorMgr;
 class InventoryMgr;
@@ -1997,6 +1998,7 @@ class Player : public Unit
         // aura or its in-world state, or that pass the achievement update and the quest checks,
         // live in inventory/PlayerCurrency.cpp; the currency facts go to the installed client callbacks.
         // Decoupling D4i: the counts, the total cap and the flags are read and set on the manager directly.
+        std::shared_ptr<ArchaeologyMgr> m_archaeology;             ///< PlayerArchaeology::MgrOf makes it at first use
         CurrencyMgr& GetCurrencyMgr() { return *m_currencyMgr; }
         CurrencyMgr const& GetCurrencyMgr() const { return *m_currencyMgr; }
         uint32 GetCurrencyWeekCap(CurrencyTypesEntry const * currency) const;

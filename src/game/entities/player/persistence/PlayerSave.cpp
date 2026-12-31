@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "Utilities/Errors.h"
 #include <memory>
 #include <sstream>
@@ -297,6 +298,7 @@ void Player::SaveToDB()
     m_achievementMgr->SaveToDB();
     m_reputationMgr->SaveToDB(GetGUIDLow());
     _SaveCurrencies();
+    PlayerArchaeology::Save(*this);
     _SaveEquipmentSets();
     GetSession()->SaveTutorialsData();                      // changed only while character in game
     _SaveGlyphs();
@@ -325,6 +327,7 @@ void Player::SaveInventoryAndGoldToDB()
     _SaveInventory();
     // with the items, so that what was bought for currency and its price go together
     _SaveCurrencies();
+    PlayerArchaeology::Save(*this);                         // and a solve with its fragments
     SaveGoldToDB();
 }
 

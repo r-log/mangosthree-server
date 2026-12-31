@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "Utilities/Errors.h"
 #include <algorithm>
 #include <string>
@@ -614,6 +615,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
 
     _LoadCurrencies(CurrencyRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADCURRENCIES));
     _LoadSpells(CharacterRepository::LoginSpells(holder));
+    PlayerArchaeology::Load(*this, holder);                 // after the skills and the level
 
     // after spell load, learn rewarded spell if need also
     _LoadQuestStatus(QuestStatusRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADQUESTSTATUS));

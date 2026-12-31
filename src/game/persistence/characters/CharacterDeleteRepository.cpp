@@ -133,6 +133,9 @@ namespace CharacterDeleteRepository
         CharacterDatabase.PExecute("DELETE FROM `quest_tracker` WHERE `character_guid` = '%u'", guid);
         CharacterDatabase.PExecute("DELETE FROM `character_whispers` WHERE `to_guid` = '%u' OR `from_guid` = '%u'", guid, guid);
         CharacterDatabase.PExecute("DELETE FROM `pvpstats_players` WHERE `character_guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_archaeology_site` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_archaeology_project` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_archaeology_history` WHERE `guid` = '%u'", guid);
     }
 
     void MarkDeleted(uint32 guid, uint64 deleteTime)

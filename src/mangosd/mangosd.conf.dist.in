@@ -1767,6 +1767,35 @@ LFG.CallToArms.MinQueued = 1
 #         Modifies the speed of player's ghosts, removed upon reviving, not permanent/saved, in non-BG and BG maps
 #         Default: 1.0 (normal speed)
 #
+#    Archaeology.Survey.FindDistance
+#    Archaeology.Survey.GreenDistance
+#    Archaeology.Survey.YellowDistance
+#        Yards between the surveyor and the find, seen from above. Within the first the
+#        find itself shows; otherwise the survey tool is green or yellow within the
+#        next two, red beyond.
+#        Default: 10, 40, 80
+#
+#    Archaeology.Survey.Cone
+#    Archaeology.Survey.RedCone
+#        Degrees to either side of the find the survey tool may face, for a green or
+#        yellow tool and for a red one.
+#        Default: 45, 56
+#
+#    Archaeology.Survey.ToolSeconds
+#    Archaeology.Find.Seconds
+#        Seconds a survey tool stands, and a shown find waits to be looted.
+#        Default: 10, 60
+#
+#    Archaeology.RareChance
+#        Percent chance a race's next artifact is one of the rare ones still unsolved.
+#        Default: 5
+#
+#    Archaeology.SolvedRaceSiteWeight
+#        Chance, in percent of another race's, of a new dig site of a race whose rare
+#        artifacts are all solved.
+#        Default: 50
+#
+
 ################################################################################
 
 Rate.Health                       = 1
@@ -1818,6 +1847,15 @@ Gathering.CrowdRespawn.Picks              = 3
 Gathering.CrowdRespawn.Sustain            = 300
 Gathering.CrowdRespawn.NormalPlayers      = 2
 Gathering.CrowdRespawn.MinDelay           = 60
+Archaeology.Survey.FindDistance           = 10
+Archaeology.Survey.GreenDistance          = 40
+Archaeology.Survey.YellowDistance         = 80
+Archaeology.Survey.Cone                   = 45
+Archaeology.Survey.RedCone                = 56
+Archaeology.Survey.ToolSeconds            = 10
+Archaeology.Find.Seconds                  = 60
+Archaeology.RareChance                    = 5
+Archaeology.SolvedRaceSiteWeight          = 50
 
 SkillChance.Orange                = 100
 SkillChance.Yellow                = 75

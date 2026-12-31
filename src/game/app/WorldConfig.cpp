@@ -379,6 +379,16 @@ void World::LoadConfigSettings(bool reload)
     setConfig(CONFIG_UINT32_GATHERING_CROWD_NORMAL_PLAYERS,   "Gathering.CrowdRespawn.NormalPlayers", 2);
     setConfig(CONFIG_UINT32_GATHERING_CROWD_MIN_DELAY,        "Gathering.CrowdRespawn.MinDelay", 60);
 
+    setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_FIND_DISTANCE,      "Archaeology.Survey.FindDistance", 10.0f);
+    setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_GREEN_DISTANCE,     "Archaeology.Survey.GreenDistance", 40.0f);
+    setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_YELLOW_DISTANCE,    "Archaeology.Survey.YellowDistance", 80.0f);
+    setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_TOOL_CONE,          "Archaeology.Survey.Cone", 45.0f);
+    setConfigPos(CONFIG_FLOAT_ARCHAEOLOGY_RED_TOOL_CONE,      "Archaeology.Survey.RedCone", 56.0f);
+    setConfig(CONFIG_UINT32_ARCHAEOLOGY_TOOL_SECONDS,         "Archaeology.Survey.ToolSeconds", 10);
+    setConfig(CONFIG_UINT32_ARCHAEOLOGY_FIND_SECONDS,         "Archaeology.Find.Seconds", 60);
+    setConfigMinMax(CONFIG_UINT32_ARCHAEOLOGY_RARE_CHANCE,    "Archaeology.RareChance", 5, 0, 100);
+    setConfigMinMax(CONFIG_UINT32_ARCHAEOLOGY_DONE_RACE_WEIGHT, "Archaeology.SolvedRaceSiteWeight", 50, 0, 100);
+
     setConfig(CONFIG_BOOL_SKILL_FAIL_LOOT_FISHING,         "SkillFail.Loot.Fishing", true);
     setConfig(CONFIG_BOOL_SKILL_FAIL_GAIN_FISHING,         "SkillFail.Gain.Fishing", true);
     setConfig(CONFIG_BOOL_SKILL_FAIL_POSSIBLE_FISHINGPOOL, "SkillFail.Possible.FishingPool", false);

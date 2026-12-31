@@ -147,7 +147,7 @@ TEST(CharacterDeleteRepository_EveryRowJoinsOneTransaction)
         CHECK_EQ(CharacterDatabase.GetDelayQueueDepth(), size_t(1));
     }
     std::vector<std::string> got = db.Take();
-    REQUIRE(got.size() == size_t(43));
+    REQUIRE(got.size() == size_t(46));
     CHECK_STR(got[0], "DELETE FROM `characters` WHERE `guid` = '42'");
     CHECK_STR(got[10], "DELETE FROM `group_instance` WHERE `leaderGuid` = '42'");
     CHECK_STR(got[23], "DELETE FROM `mail` WHERE `receiver` = '42'");
@@ -163,6 +163,9 @@ TEST(CharacterDeleteRepository_EveryRowJoinsOneTransaction)
     CHECK_STR(got[40], "DELETE FROM `quest_tracker` WHERE `character_guid` = '42'");
     CHECK_STR(got[41], "DELETE FROM `character_whispers` WHERE `to_guid` = '42' OR `from_guid` = '42'");
     CHECK_STR(got[42], "DELETE FROM `pvpstats_players` WHERE `character_guid` = '42'");
+    CHECK_STR(got[43], "DELETE FROM `character_archaeology_site` WHERE `guid` = '42'");
+    CHECK_STR(got[44], "DELETE FROM `character_archaeology_project` WHERE `guid` = '42'");
+    CHECK_STR(got[45], "DELETE FROM `character_archaeology_history` WHERE `guid` = '42'");
 }
 
 // The soft delete, the purge's read, and the writes the delete calls in the other repositories.

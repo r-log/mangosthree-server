@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "entities/player/Player.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/RatingFromStat.h"
@@ -597,6 +598,10 @@ bool Player::UpdateSkill(uint32 skill_id, uint32 step)
         learnSkillRewardedSpells(skill_id, new_value);
     }
     GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_REACH_SKILL_LEVEL, skill_id);
+    if (skill_id == SKILL_ARCHAEOLOGY)
+    {
+        PlayerArchaeology::Refresh(*this);
+    }
 
     return true;
 }
@@ -891,6 +896,11 @@ void Player::UpdateSkillsForLevel()
             }
         }
     }
+
+    if (HasSkill(SKILL_ARCHAEOLOGY))                        // a new level opens dig sites
+    {
+        PlayerArchaeology::Refresh(*this);
+    }
 }
 
 /**
@@ -991,6 +1001,10 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
                         removeSpell(sSpellMgr.GetFirstSpellInChain(pAbility->Spell));
                     }
         }
+        if (id == SKILL_ARCHAEOLOGY)                        // the rank or the whole skill changed
+        {
+            PlayerArchaeology::Refresh(*this);
+        }
     }
     else if (currVal)                                       // add
     {
@@ -1051,6 +1065,10 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
 
                 // Learn all spells for skill
                 learnSkillRewardedSpells(id, currVal);
+                if (id == SKILL_ARCHAEOLOGY)
+                {
+                    PlayerArchaeology::Refresh(*this);
+                }
                 return;
             }
         }

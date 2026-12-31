@@ -134,6 +134,8 @@ set(OWNER_FILES
     entities/player/interaction/TradeData.cpp
     entities/player/PlayerNotices.h
     entities/player/PlayerNotices.cpp
+    entities/player/archaeology/PlayerArchaeology.h
+    entities/player/archaeology/PlayerArchaeology.cpp
     entities/player/achievements/AchievementCriteriaRequirement.cpp
     entities/player/achievements/AchievementGlobalMgr.cpp
     entities/player/achievements/AchievementMgr.cpp
