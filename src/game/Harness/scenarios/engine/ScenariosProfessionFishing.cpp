@@ -27,7 +27,7 @@
  * @file ScenariosProfessionFishing.cpp
  * @brief Fishing: junk below a water's skill, the catches a point takes, sea and inland water, the pool loot, the
  *        season of a fish, a cast as a client makes it, the linked sets of pools and their wait, and a pole with a
- *        lure (4700 to 4709).
+ *        lure, a list cleared of junk and an old zone's two waters (4700 to 4711).
  */
 
 #include "Harness/Scenario.h"
@@ -70,6 +70,9 @@ namespace Harness
         const Pt UL_SEA = { -9937.5f, -2904.2f, 0.0f };         ///< the sea off Uldum
         const Pt SB_SEA = { -1937.5f, -3820.8f, 0.0f };         ///< the sea off the Southern Barrens
         const Pt PN = { -3122.6f, -261.3f, 46.0f };             ///< Mulgore
+        const Pt HYJAL = { 5458.3f, -3504.2f, 1558.89f };       ///< open water of Nordrassil, Mount Hyjal
+        const Pt AV_INLAND = { 2916.7f, -2679.2f, 210.22f };    ///< open water of Xavian, Ashenvale
+        const Pt AV_SEA = { 4233.3f, 3700.0f, 0.0f };           ///< the sea off Ashenvale
 
         uint32 const kFishing = 7620;
         uint32 const kPole = 6256;
@@ -736,6 +739,73 @@ namespace Harness
         private:
             uint32 m_pole = 0;
         };
+
+        /// 4710: the list of Mount Hyjal holds no junk of its own: at the zone's 575 none comes up.
+        class CleanedList : public FishingScenario
+        {
+        public:
+            CleanedList() : FishingScenario("fishing-no-junk-left-in-a-zone-list", 4710) {}
+
+            void Prepare() override
+            {
+                Player* p = Angler(HYJAL, 575, 700);
+                if (!p)
+                {
+                    Verdict("clean=INVALID(spawn failed)");
+                    return;
+                }
+                At(1000, [this, p]()
+                {
+                    Verdict(Junk("clean", Fish(*p, 600), 0, 0));
+                });
+            }
+        };
+
+        /// 4711: Ashenvale's sea gives Albacore, Blackmouth and Snapper, its inland water Catfish and Mud Snapper.
+        class OldZoneWaters : public FishingScenario
+        {
+        public:
+            OldZoneWaters() : FishingScenario("fishing-ashenvale-sea-and-inland", 4711) {}
+
+            void Prepare() override
+            {
+                Player* sea = Angler(AV_SEA, 525);
+                Player* inland = Angler(AV_INLAND, 525);
+                if (!sea || !inland)
+                {
+                    Verdict("waters=INVALID(spawn failed)");
+                    return;
+                }
+                At(1000, [this, sea, inland]()
+                {
+                    Haul const atSea = Fish(*sea, 300);
+                    Haul const atLand = Fish(*inland, 300);
+                    Verdict(Judge("sea", Holds(atSea, { 6361, 6358, 6359 }, { 6308, 6289 }), atSea.Seen()) + " | " +
+                            Judge("inland", Holds(atLand, { 6308, 6289 }, { 6361, 6358, 6359 }), atLand.Seen()));
+                });
+            }
+
+        private:
+            /// Every fish of `wanted` came up and none of `other`.
+            static bool Holds(Haul const& haul, std::set<uint32> const& wanted, std::set<uint32> const& other)
+            {
+                for (uint32 item : wanted)
+                {
+                    if (!haul.items.count(item))
+                    {
+                        return false;
+                    }
+                }
+                for (uint32 item : other)
+                {
+                    if (haul.items.count(item))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        };
     }
 
     void RegisterProfessionFishingScenarios(Runner& r)
@@ -750,5 +820,7 @@ namespace Harness
         r.Register(new LinkedSets());
         r.Register(new CrowdOfFishers());
         r.Register(new PoleAndLure());
+        r.Register(new CleanedList());
+        r.Register(new OldZoneWaters());
     }
 }
