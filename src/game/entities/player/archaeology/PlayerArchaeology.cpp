@@ -42,6 +42,7 @@
 #include "entities/player/inventory/CurrencyMgr.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/player/achievements/AchievementMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "Utilities/MathDefines.h"
@@ -336,6 +337,16 @@ namespace PlayerArchaeology
         fact.count = history.count;
         fact.firstTime = history.firstTime;
         ReportSolve(player, fact);
+        player.GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_RESEARCH, project.id);
+    }
+
+    uint32 CountSolved(Player const& player, int32 rarity, uint32 branch)
+    {
+        if (!player.m_archaeology)
+        {
+            return 0;
+        }
+        return ArchaeologyRules::CountSolved(sArchaeologyStore.Catalog(), player.m_archaeology->SolvedIds(), rarity, branch);
     }
 
     void ReportSolve(Player& player, ResearchCompleteFact const& fact)

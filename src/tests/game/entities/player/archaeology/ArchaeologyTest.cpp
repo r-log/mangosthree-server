@@ -25,6 +25,9 @@
 
 #include "support/TestHarness.h"
 #include "entities/player/archaeology/ArchaeologyMgr.h"
+#include "session/packets/entities/ArchaeologyPackets.h"
+#include "Opcodes.h"
+#include "WorldPacket.h"
 
 #include <cmath>
 #include <set>
@@ -226,4 +229,30 @@ TEST(ArchaeologyMgr_SolveAndUnlearn)
     CHECK_EQ(changes.goneSites.size(), size_t(4));
     CHECK_EQ(changes.goneProjects.size(), size_t(2));
     CHECK(changes.written.history.empty());
+}
+
+TEST(Archaeology_HistoryPacket)
+{
+    WorldPacket packet;
+    BuildResearchHistoryPacket(packet, { { 12, 2, 1000 } });
+    CHECK_EQ(packet.GetOpcode(), SMSG_SETUP_RESEARCH_HISTORY);
+    REQUIRE(packet.size() == size_t(15));
+    CHECK_EQ(packet.ReadBits(22), 1u);
+    uint32 project;
+    uint32 count;
+    uint32 first;
+    packet >> project >> count >> first;
+    CHECK_EQ(project, 12u);
+    CHECK_EQ(count, 2u);
+    CHECK_EQ(first, 1000u);
+}
+
+TEST(ArchaeologyRules_CountSolved)
+{
+    ArchaeologyCatalog const catalog = MakeCatalog();
+    std::set<uint32> const solved = { 10, 12, 20 };
+    CHECK_EQ(ArchaeologyRules::CountSolved(catalog, solved, -1, 0), 3u);
+    CHECK_EQ(ArchaeologyRules::CountSolved(catalog, solved, 0, 0), 2u);
+    CHECK_EQ(ArchaeologyRules::CountSolved(catalog, solved, 1, 0), 1u);
+    CHECK_EQ(ArchaeologyRules::CountSolved(catalog, solved, -1, 2), 1u);
 }

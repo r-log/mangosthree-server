@@ -92,6 +92,10 @@ namespace ArchaeologyRules
         uint32 doneRaceWeight = 50;         ///< percent weight of a race with every rare solved
     };
 
+    /// How many different artifacts of `solved` are of the rarity (0 common, 1 rare; -1 either) and of the
+    /// race (0 any).
+    uint32 CountSolved(ArchaeologyCatalog const& catalog, std::set<uint32> const& solved, int32 rarity, uint32 branch);
+
     /// A site of the map the character meets and does not hold; 0 when there is none.
     uint32 PickSite(ArchaeologyCatalog const& catalog, SiteChoice const& choice,
                     std::set<uint32> const& solved, Roll const& roll);

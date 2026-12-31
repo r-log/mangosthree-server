@@ -81,6 +81,10 @@ namespace PlayerArchaeology
     /// the client. Does nothing when CheckSolve would refuse.
     void Solve(Player& player, ArchaeologyProject const& project, ResearchPayment const& payment);
 
+    /// How many different artifacts the character has solved: of the rarity (0 common, 1 rare; -1 either)
+    /// and of the race (0 any).
+    uint32 CountSolved(Player const& player, int32 rarity, uint32 branch);
+
     /// Tells the character's client of a solve.
     void ReportSolve(Player& player, ResearchCompleteFact const& fact);
 

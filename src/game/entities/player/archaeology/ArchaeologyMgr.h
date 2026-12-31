@@ -94,6 +94,9 @@ class ArchaeologyMgr
 
         uint32 CurrentProject(uint32 branch) const;
 
+        /// The artifacts solved at least once.
+        std::set<uint32> SolvedIds() const;
+
         /// Whether the spell solves one of the current projects.
         bool IsCurrentProjectSpell(ArchaeologyCatalog const& catalog, uint32 spell) const;
 
@@ -104,7 +107,6 @@ class ArchaeologyMgr
         uint32 findSite = 0;
 
     private:
-        std::set<uint32> SolvedIds() const;
         void NewProject(ArchaeologyCatalog const& catalog, uint32 branch, Choice const& choice,
                         ArchaeologyRules::Roll const& roll);
         bool AddSite(ArchaeologyCatalog const& catalog, uint32 mapId, uint32 emptied, Choice const& choice,

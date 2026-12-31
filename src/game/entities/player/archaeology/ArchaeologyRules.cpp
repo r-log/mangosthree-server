@@ -126,6 +126,20 @@ namespace ArchaeologyRules
         return any;
     }
 
+    uint32 CountSolved(ArchaeologyCatalog const& catalog, std::set<uint32> const& solved, int32 rarity, uint32 branch)
+    {
+        uint32 count = 0;
+        for (uint32 id : solved)
+        {
+            ArchaeologyProject const* project = catalog.Project(id);
+            if (project && (rarity < 0 || int32(project->rare) == rarity) && (!branch || project->branch == branch))
+            {
+                ++count;
+            }
+        }
+        return count;
+    }
+
     uint32 PickSite(ArchaeologyCatalog const& catalog, SiteChoice const& choice,
                     std::set<uint32> const& solved, Roll const& roll)
     {

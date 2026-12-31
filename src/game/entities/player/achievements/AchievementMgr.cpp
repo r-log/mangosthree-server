@@ -21,6 +21,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "Common/ServerDefines.h"
 #include "Utilities/Errors.h"
 #include "Platform/Define.h"
@@ -1549,6 +1550,26 @@ void AchievementMgr::UpdateAchievementCriteria(AchievementCriteriaTypes type, ui
                 progressType = PROGRESS_ACCUMULATE;
                 break;
             }
+            case ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_RESEARCH:
+            {
+                // the conditions narrow the count to a rarity or a race
+                int32 rarity = -1;
+                uint32 race = 0;
+                for (uint32 i = 0; i < 3; ++i)
+                {
+                    if (achievementCriteria->moreRequirement[i] == ACHIEVEMENT_CRITERIA_REQUIRES_PROJECT_RARITY)
+                    {
+                        rarity = int32(achievementCriteria->moreRequirementValue[i]);
+                    }
+                    else if (achievementCriteria->moreRequirement[i] == ACHIEVEMENT_CRITERIA_REQUIRES_PROJECT_RACE)
+                    {
+                        race = achievementCriteria->moreRequirementValue[i];
+                    }
+                }
+                change = PlayerArchaeology::CountSolved(*GetPlayer(), rarity, race);
+                progressType = PROGRESS_HIGHEST;
+                break;
+            }
             case ACHIEVEMENT_CRITERIA_TYPE_LEARN_SKILL_LINE:
             {
                 if (miscvalue1 && miscvalue1 != achievementCriteria->learn_skill_line.skillLine)
@@ -1806,6 +1827,9 @@ uint32 AchievementMgr::GetCriteriaProgressMaxCounter(AchievementCriteriaEntry co
             break;
         case ACHIEVEMENT_CRITERIA_TYPE_LOOT_TYPE:
             resultValue = achievementCriteria->loot_type.lootTypeCount;
+            break;
+        case ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_RESEARCH:
+            resultValue = achievementCriteria->raw.count;
             break;
         case ACHIEVEMENT_CRITERIA_TYPE_LEARN_SKILL_LINE:
             resultValue = achievementCriteria->learn_skill_line.spellCount;
