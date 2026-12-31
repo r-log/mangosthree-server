@@ -40,9 +40,12 @@
 #include "maps/PoolSpawner.h"
 #include "maps/GatheringActivity.h"
 #include "entities/player/ClientCallbacks.h"
+#include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
 #include <list>
 #include <memory>
+#include <utility>
+#include <vector>
 
 /**
  * @file GameObjectUpdate.cpp
@@ -213,9 +216,18 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                         MaNGOS::AnyFriendlyUnitInObjectRangeCheck near_check(this, radius);
                         MaNGOS::UnitListSearcher<MaNGOS::AnyFriendlyUnitInObjectRangeCheck> finder(friends, near_check);
                         Cell::VisitWorldObjects(this, finder, radius);
-                        for (Unit* warmed : friends)
+                        std::vector<std::pair<Unit*, int32>> cold;      // each player and what is left of their warmth
+                        for (Unit* near_fire : friends)
                         {
-                            if (warmed->GetTypeId() == TYPEID_PLAYER)
+                            if (near_fire->GetTypeId() == TYPEID_PLAYER)
+                            {
+                                cold.emplace_back(near_fire, near_fire->Auras().GetAuraDuration(goInfo->trap.spellId));
+                            }
+                        }
+                        for (auto const& [warmed, left] : cold)
+                        {
+                            // one player's cast reaches the friends beside them: who has just been warmed casts none
+                            if (warmed->Auras().GetAuraDuration(goInfo->trap.spellId) == left)
                             {
                                 Use(warmed);
                             }

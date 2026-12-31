@@ -1954,11 +1954,11 @@ struct SpellCooldownsEntry
     uint32    StartRecoveryTime;                            // 3        m_startRecoveryTime
 };
 
-// SpellEffect.dbc
 /// Whether `spellId` is a bandage whose client data names no mechanic: SpellEntry::GetMechanic answers
 /// MECHANIC_BANDAGE for it, so that it leaves Recently Bandaged and is refused under it as every bandage is.
 bool IsBandageWithoutMechanic(uint32 spellId);
 
+// SpellEffect.dbc
 struct SpellEffectEntry
 {
     //uint32    Id;                                         // 0        m_ID
