@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "session/handlers/economy/LootHandlers.h"
 
 #include <vector>
@@ -150,6 +151,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
         player->SendNotifyLootItemRemoved(lootSlot, true);
         currency->is_looted = true;
         --loot->unlootedCount;
+        PlayerArchaeology::FindTaken(*player, lguid);           // an Archaeology find is its fragments
         if (lootedItem)
         {
             lootedItem->SetLootState(ITEM_LOOT_CHANGED);            // saved without it, so a relog cannot give it twice

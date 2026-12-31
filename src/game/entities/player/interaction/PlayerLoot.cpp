@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "entities/player/Player.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
@@ -133,6 +134,12 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
                 return;
             }
 
+            if (go->onlySeenBy && go->onlySeenBy != GetObjectGuid())
+            {
+                SendLootRelease(guid);
+                return;
+            }
+
             GameObjectInfo const* goInfo = go->GetGOInfo();
 
             loot = &go->loot;
@@ -196,6 +203,10 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
 
                         loot->FillLoot(lootid, LootTemplates_Gameobject, this, false);
                         loot->generateMoneyLoot(goInfo->MinMoneyLoot, goInfo->MaxMoneyLoot);
+                        if (go->onlySeenBy)          // an Archaeology find
+                        {
+                            PlayerArchaeology::BoostFind(*this, *loot);
+                        }
 
                         if (go->GetGoType() == GAMEOBJECT_TYPE_CHEST && goInfo->chest.groupLootRules)
                         {

@@ -640,6 +640,11 @@ bool GameObject::IsVisibleForInState(Player const* u, WorldObject const* viewPoi
         return false;
     }
 
+    if (onlySeenBy && u->GetObjectGuid() != onlySeenBy)
+    {
+        return false;
+    }
+
     // invisible at client always
     if (!GetGOInfo()->displayId)
     {

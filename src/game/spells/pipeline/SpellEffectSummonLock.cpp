@@ -358,7 +358,7 @@ void Spell::EffectOpenLock(SpellEffectEntry const* effect)
     }
 
     // not allow use skill grow at item base open
-    if (!m_CastItem && skillId != SKILL_NONE)
+    if (!m_CastItem && skillId != SKILL_NONE && skillId != SKILL_ARCHAEOLOGY)    // a find gives it when looted
     {
         // update skill if really known
         if (uint32 pureSkillValue = player->GetPureSkillValue(skillId))

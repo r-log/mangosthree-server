@@ -27,6 +27,8 @@
 #include "Database/DatabaseEnv.h"
 #include "persistence/RowReader.h"
 
+#include <algorithm>
+
 namespace LootDataRepository
 {
     static LootTemplateRow ReadLootTemplate(Field* fields)
@@ -76,6 +78,7 @@ namespace LootDataRepository
                                                    "SELECT `item` FROM `prospecting_loot_template` UNION "
                                                    "SELECT `item` FROM `skinning_loot_template` UNION "
                                                    "SELECT `item` FROM `spell_loot_template`");
-        return ReadRows<uint32>(result, [](Field* fields) { return fields[0].GetUInt32(); });
+        // a negative entry is a currency, not an item
+        return ReadRows<uint32>(result, [](Field* fields) { return uint32(std::max(fields[0].GetInt32(), 0)); });
     }
 }

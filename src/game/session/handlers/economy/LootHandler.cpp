@@ -29,6 +29,7 @@
  * item or creature and updates the source's loot state.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "Platform/Define.h"
 #include "entities/corpse/Corpse.h"
 #include "entities/creature/Creature.h"
@@ -112,6 +113,11 @@ void WorldSession::DoLootRelease(ObjectGuid lguid)
             return;
 
         loot = &go->loot;
+
+        if (loot->isLooted())
+        {
+            PlayerArchaeology::FindTaken(*player, lguid);      // a find with nothing in it
+        }
 
         /* The above code is checking if the gameobject is a door, if it is then it uses the door. If
          * the gameobject is a fishing node, then it checks if it has been looted, if it has then it

@@ -44,6 +44,7 @@
  * @see SpellMgr for spell management
  */
 
+#include "ResearchCast.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/pipeline/TargetingRules.h"
 #include "spells/pipeline/SpellEvent.h"
@@ -121,6 +122,10 @@ SpellCastResult Spell::PreCastCheck(Aura* triggeredByAura /*= NULL*/)
     }
 
     SpellCastResult result = CheckCast(true);
+    if (result == SPELL_CAST_OK)
+    {
+        result = ResearchCast::Check(*m_caster, *m_spellInfo, m_targets.m_research);
+    }
     if (result != SPELL_CAST_OK && !IsAutoRepeat())         // always cast autorepeat dummy for triggering
     {
         if (triggeredByAura)
@@ -411,6 +416,10 @@ void Spell::cast(bool skipCheck)
     if (!skipCheck)
     {
         castResult = CheckCast(false);
+        if (castResult == SPELL_CAST_OK)
+        {
+            castResult = ResearchCast::Check(*m_caster, *m_spellInfo, m_targets.m_research);
+        }
         if (castResult != SPELL_CAST_OK)
         {
             SendCastResult(castResult);

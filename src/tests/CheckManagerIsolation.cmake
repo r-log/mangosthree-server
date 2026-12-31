@@ -136,6 +136,7 @@ set(OWNER_FILES
     entities/player/PlayerNotices.cpp
     entities/player/archaeology/PlayerArchaeology.h
     entities/player/archaeology/PlayerArchaeology.cpp
+    entities/player/archaeology/ResearchCast.cpp
     entities/player/achievements/AchievementCriteriaRequirement.cpp
     entities/player/achievements/AchievementGlobalMgr.cpp
     entities/player/achievements/AchievementMgr.cpp

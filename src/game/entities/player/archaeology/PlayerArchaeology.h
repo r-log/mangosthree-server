@@ -31,6 +31,7 @@
 
 class Player;
 class SqlQueryHolder;
+struct Loot;
 
 /// A character's Archaeology, on the owner's side: what drives ArchaeologyMgr.
 namespace PlayerArchaeology
@@ -53,6 +54,21 @@ namespace PlayerArchaeology
 
     /// Writes the current projects and dig sites into the client's fields.
     void WriteFields(Player& player);
+
+    /// Whether the character stands inside one of its dig sites.
+    bool IsAtDigSite(Player& player);
+
+    /// A survey at a dig site: the find shows when it is near enough, for this character alone,
+    /// otherwise a survey tool stands where the character does, faces the find and colours with the
+    /// distance.
+    void Survey(Player& player);
+
+    /// The fragments of a shown find, with the character's bonus for them.
+    void BoostFind(Player& player, Loot& loot);
+
+    /// The loot of `guid` is taken: when it is the shown find it gives skill and experience and
+    /// counts for its dig site, once.
+    void FindTaken(Player& player, ObjectGuid guid);
 
     /// A random whole number from `min` to `max`.
     uint32 Roll(uint32 min, uint32 max);

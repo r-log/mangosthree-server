@@ -48,6 +48,7 @@
 #ifndef MANGOS_H_SPELL
 #define MANGOS_H_SPELL
 
+#include "ResearchPayment.h"
 #include "Platform/Define.h"
 #include "Utilities/MathDefines.h"
 #include <ctime>
@@ -226,6 +227,7 @@ class SpellCastTargets
         float GetSpeed() const { return m_speed; }
 
         uint32 m_targetMask;
+        ResearchPayment m_research;                     ///< what an Archaeology solve offers
 
     private:
         // objects (can be used at spell creating and after Update at casting
@@ -351,6 +353,7 @@ class Spell
         void EffectReputation(SpellEffectEntry const* effect);
         void EffectSelfResurrect(SpellEffectEntry const* effect);
         void EffectSkinning(SpellEffectEntry const* effect);
+        void EffectSurvey(SpellEffectEntry const* effect);
         void EffectCharge(SpellEffectEntry const* effect);
         void EffectCharge2(SpellEffectEntry const* effect);
         void EffectProspecting(SpellEffectEntry const* effect);

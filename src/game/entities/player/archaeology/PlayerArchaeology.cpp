@@ -27,19 +27,75 @@
 /// @brief The owner's side of Archaeology: loading, saving and the client's fields.
 
 #include "PlayerArchaeology.h"
+#include "data/dbc/DBCStores.h"
 #include "data/hooks/GameConfig.h"
+#include "economy/LootMgr.h"
 #include "data/world/ArchaeologyStore.h"
 #include "entities/player/Player.h"
 #include "persistence/characters/ArchaeologyRepository.h"
 #include "persistence/characters/CharacterRepository.h"
+#include "maps/Map.h"
+#include "Log/Log.h"
+#include "entities/gameobject/GameObject.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "Utilities/MathDefines.h"
 #include "Utilities/Util.h"
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 
 namespace
 {
     constexpr uint32 RESEARCH_SLOTS = 16;       ///< projects and dig sites the client's fields hold
+
+    constexpr uint32 SURVEY_TOOL_GREEN = 204272;
+    constexpr uint32 SURVEY_TOOL_YELLOW = 206589;
+    constexpr uint32 SURVEY_TOOL_RED = 206590;
+
+    // gameobject_template data of a find, beyond what the chest struct names
+    constexpr uint32 FIND_DATA_XP_LEVEL = 18;           ///< the level its experience is counted to
+    constexpr uint32 FIND_DATA_XP_DIFFICULTY = 19;      ///< the QuestXP.dbc column
+    constexpr uint32 FIND_DATA_TRIVIAL_SKILL = 24;      ///< no skill from this Archaeology on
+
+    /// Takes the object out of the world, when it is still there.
+    void Remove(Player& player, ObjectGuid& guid)
+    {
+        if (!guid)
+        {
+            return;
+        }
+        if (player.IsInWorld())
+        {
+            if (GameObject* object = player.GetMap()->GetGameObject(guid))
+            {
+                object->SetRespawnTime(0);
+                object->Delete();
+            }
+        }
+        guid.Clear();
+    }
+
+    /// Puts an object into the character's map that only this character sees, for `seconds`.
+    ObjectGuid Show(Player& player, uint32 entry, float x, float y, float z, float angle, uint32 seconds)
+    {
+        Map* map = player.GetMap();
+        GameObject* object = new GameObject;
+        if (!object->Create(map->GenerateLocalLowGuid(HIGHGUID_GAMEOBJECT), entry, map, player.GetPhaseMask(), x, y, z, angle))
+        {
+            sLog.outErrorDb("Archaeology: game object %u could not be made.", entry);
+            delete object;
+            return ObjectGuid();
+        }
+        object->onlySeenBy = player.GetObjectGuid();
+        object->SetRespawnTime(seconds);
+        object->SetSpawnedByDefault(false);
+        map->Add(object);
+        object->AIM_Initialize();
+        return object->GetObjectGuid();
+    }
 
     /// Fills or forgets according to the skill, and shows the result.
     void Apply(Player& player)
@@ -53,6 +109,8 @@ namespace
         else
         {
             mgr.Clear();
+            Remove(player, mgr.tool);
+            Remove(player, mgr.find);
         }
         PlayerArchaeology::WriteFields(player);
     }
@@ -122,6 +180,102 @@ namespace PlayerArchaeology
         {
             Apply(player);
         }
+    }
+
+    bool IsAtDigSite(Player& player)
+    {
+        return MgrOf(player).SiteAt(sArchaeologyStore.Catalog(), player.GetMapId(), player.Where().X(), player.Where().Y()) != 0;
+    }
+
+    void Survey(Player& player)
+    {
+        ArchaeologyCatalog const& catalog = sArchaeologyStore.Catalog();
+        ArchaeologyMgr& mgr = MgrOf(player);
+        float const x = player.Where().X();
+        float const y = player.Where().Y();
+        uint32 const siteId = mgr.SiteAt(catalog, player.GetMapId(), x, y);
+        if (!siteId)
+        {
+            return;
+        }
+        ArchaeologySite const& site = *catalog.Site(siteId);
+        ArchaeologySpot const& spot = site.spots[mgr.Sites().at(siteId).spot];
+        Remove(player, mgr.tool);
+
+        float const dx = spot.x - x;
+        float const dy = spot.y - y;
+        ArchaeologyRules::Survey const band = ArchaeologyRules::SurveyAt(std::sqrt(dx * dx + dy * dy),
+                sGameConfig.getConfig(CONFIG_FLOAT_ARCHAEOLOGY_FIND_DISTANCE),
+                sGameConfig.getConfig(CONFIG_FLOAT_ARCHAEOLOGY_GREEN_DISTANCE),
+                sGameConfig.getConfig(CONFIG_FLOAT_ARCHAEOLOGY_YELLOW_DISTANCE));
+
+        if (band == ArchaeologyRules::Survey::Find)
+        {
+            if (mgr.find && mgr.findSite == siteId && player.GetMap()->GetGameObject(mgr.find))
+            {
+                return;                                 // it shows already
+            }
+            Remove(player, mgr.find);
+            mgr.find = Show(player, catalog.Branch(site.branch)->findEntry, spot.x, spot.y, spot.z, 0.0f,
+                            sGameConfig.getConfig(CONFIG_UINT32_ARCHAEOLOGY_FIND_SECONDS));
+            mgr.findSite = mgr.find ? siteId : 0;
+            return;
+        }
+
+        uint32 entry = SURVEY_TOOL_RED;
+        float cone = sGameConfig.getConfig(CONFIG_FLOAT_ARCHAEOLOGY_RED_TOOL_CONE);
+        if (band != ArchaeologyRules::Survey::Red)
+        {
+            entry = band == ArchaeologyRules::Survey::Green ? SURVEY_TOOL_GREEN : SURVEY_TOOL_YELLOW;
+            cone = sGameConfig.getConfig(CONFIG_FLOAT_ARCHAEOLOGY_TOOL_CONE);
+        }
+        float const facing = ArchaeologyRules::ToolFacing(std::atan2(dy, dx), cone * float(M_PI) / 180.0f, Roll);
+        mgr.tool = Show(player, entry, x, y, player.Where().Z(), facing,
+                        sGameConfig.getConfig(CONFIG_UINT32_ARCHAEOLOGY_TOOL_SECONDS));
+    }
+
+    void BoostFind(Player& player, Loot& loot)
+    {
+        int32 const percent = player.Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_CURRENCY_LOOT, CURRENCY_CATEGORY_ARCHAEOLOGY);
+        for (LootItem& item : loot.items)
+        {
+            if (item.currency)
+            {
+                item.count = ArchaeologyRules::FragmentsWithBonus(item.count, percent);
+            }
+        }
+    }
+
+    void FindTaken(Player& player, ObjectGuid guid)
+    {
+        if (!player.m_archaeology || !guid || guid != player.m_archaeology->find)
+        {
+            return;
+        }
+        ArchaeologyMgr& mgr = *player.m_archaeology;
+        uint32 const siteId = mgr.findSite;
+        mgr.find.Clear();
+        mgr.findSite = 0;
+
+        if (GameObject const* object = player.GetMap()->GetGameObject(guid))
+        {
+            uint32 const* data = object->GetGOInfo()->raw.data;
+            if (player.GetPureSkillValue(SKILL_ARCHAEOLOGY) < data[FIND_DATA_TRIVIAL_SKILL])
+            {
+                player.UpdateSkill(SKILL_ARCHAEOLOGY, 1);
+            }
+
+            uint32 const level = std::min(player.getLevel(), data[FIND_DATA_XP_LEVEL]);
+            QuestXPLevel const* xp = sQuestXPLevelStore.LookupEntry(level);
+            if (xp && data[FIND_DATA_XP_DIFFICULTY] < 10)
+            {
+                float const rate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_XP_KILL);
+                player.GiveXP(uint32(xp->Difficulty[data[FIND_DATA_XP_DIFFICULTY]] * rate), NULL, true);
+            }
+        }
+
+        mgr.TakeFind(sArchaeologyStore.Catalog(), siteId, ChoiceFor(player), Roll);
+        WriteFields(player);
     }
 
     void Load(Player& player, SqlQueryHolder* holder)

@@ -122,6 +122,7 @@ SpellCastTargets& SpellCastTargets::operator=(const SpellCastTargets& target)
     m_unitTarget = target.m_unitTarget;
     m_itemTarget = target.m_itemTarget;
     m_GOTarget   = target.m_GOTarget;
+    m_research   = target.m_research;
 
     m_unitTargetGUID    = target.m_unitTargetGUID;
     m_GOTargetGUID      = target.m_GOTargetGUID;

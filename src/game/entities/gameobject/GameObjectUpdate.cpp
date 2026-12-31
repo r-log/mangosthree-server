@@ -68,6 +68,12 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
 
     DropStoppedRitualHelpers();
 
+    if (onlySeenBy && !GetMap()->GetPlayer(onlySeenBy))      // its one viewer left the map
+    {
+        Delete();
+        return;
+    }
+
     switch (m_lootState)
     {
         case GO_NOT_READY:

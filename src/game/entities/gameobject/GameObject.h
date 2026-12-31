@@ -128,6 +128,9 @@ class GameObject : public WorldObject
         void Update(uint32 update_diff, uint32 p_time) override;
         GameObjectInfo const* GetGOInfo() const;
 
+        /// When set, the only character who sees the object and loots it; it goes when that one leaves the map.
+        ObjectGuid onlySeenBy;
+
         bool IsTransport() const;
 
         bool HasStaticDBSpawnData() const;                  // listed in `gameobject` table and have fixed in DB guid
