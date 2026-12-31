@@ -568,11 +568,8 @@ set(ALLOW_GameEventDataRepository_cpp
     "QueryResult* result = WorldDatabase.Query(\"SELECT `event`, `raceMask`, `quest`, `mailTemplateId`, `senderEntry` FROM `game_event_mail`\")\;"
     "QueryResult* result = WorldDatabase.Query(\"SELECT `event`, `moment`, `speaker`, `text`, `map`, `zone`, `other_zone` \"")
 
-# the contest's winner is stored before his reward, once a week
 set(ALLOW_QuestContestRepository_cpp
-    "QueryResult* result = CharacterDatabase.Query(\"SELECT `quest`, `guid`, `time` FROM `quest_contest_winner`\")\;"
-    "CharacterDatabase.DirectPExecute(\"REPLACE INTO `quest_contest_winner` (`quest`, `guid`, `time`) VALUES (%u, %u, \" UI64FMTD \")\","
-    "CharacterDatabase.DirectPExecute(\"DELETE FROM `quest_contest_winner` WHERE `quest` = %u\", quest)\;")
+    "QueryResult* result = CharacterDatabase.Query(\"SELECT `quest`, `guid`, `time` FROM `quest_contest_winner`\")\;")
 
 set(ALLOW_GameEventStatusRepository_cpp
     "QueryResult* result = CharacterDatabase.Query(\"SELECT `event` FROM `game_event_status`\")\;")

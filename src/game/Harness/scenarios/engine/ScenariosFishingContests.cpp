@@ -43,6 +43,7 @@
 #include "entities/object/GossipDef.h"
 #include "entities/player/Player.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "persistence/characters/quests/QuestContestRepository.h"
 #include "persistence/world/events/GameEventDataRepository.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 #include "session/OpcodeTable.h"
@@ -50,7 +51,9 @@
 #include "Opcodes.h"
 #include "WorldPacket.h"
 
+#include <chrono>
 #include <string>
+#include <thread>
 
 namespace Harness
 {
@@ -101,16 +104,36 @@ namespace Harness
                 }
             }
 
-            /// Stops the event, if it runs, and starts it: the next week's.
+            /// Stops the event and starts it: the next week's. One that does not run may still have a stored winner.
             void Renew() const
             {
                 if (sGameEventMgr.IsActiveEvent(event))
                 {
                     sGameEventScheduler.StopEvent(event);
                 }
+                else
+                {
+                    sQuestContests.OnEventStop(event);
+                }
                 sGameEventScheduler.StartEvent(event);
             }
         };
+
+        /// Waits until the winner of `quest` stands in the database: he is stored with the queue, not at once.
+        void AwaitStored(uint32 quest, Player const& winner)
+        {
+            for (int i = 0; i < 200; ++i)
+            {
+                for (QuestContestWinnerRow const& row : QuestContestRepository::QueryWinners())
+                {
+                    if (row.quest == quest && row.guid == winner.GetGUIDLow())
+                    {
+                        return;
+                    }
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            }
+        }
 
         /// Two level 85 fishermen with their catch beside the contest's giver.
         class ContestScenario : public Scenario
@@ -227,6 +250,7 @@ namespace Harness
             void Run(Player& first, Player& second, Creature& elder, EventKept const&) override
             {
                 HandIn(first, elder, kDerby);
+                AwaitStored(kDerby, first);
                 sQuestContests.LoadFromDB();
                 bool const closed = !Offered(second, elder, kDerby);
                 HandIn(second, elder, kDerby);
@@ -271,6 +295,7 @@ namespace Harness
             {
                 HandIn(first, riggle, kAngler);
                 bool const won = Has(first, kPole) == 1 && Has(first, kTastyfish) == 0;
+                AwaitStored(kAngler, first);
                 sQuestContests.LoadFromDB();
                 bool const closed = !Offered(second, riggle, kAngler);
                 HandIn(second, riggle, kAngler);
@@ -304,6 +329,7 @@ namespace Harness
                 uint32 const atWin = m_heard;
                 HandIn(second, elder, kDerby);
                 SessionOf(second)->SetSocketlessSink(NULL, NULL);
+                AwaitStored(kDerby, first);         // or the winner is not read here and stays behind in the database
                 sQuestContests.LoadFromDB();
 
                 Verdict(Judge("yell", atWin == 1 && m_heard == 1,

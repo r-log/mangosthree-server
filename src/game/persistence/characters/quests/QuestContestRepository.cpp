@@ -46,12 +46,12 @@ namespace QuestContestRepository
 
     void SaveWinner(uint32 quest, uint32 guid, uint64 time)
     {
-        CharacterDatabase.DirectPExecute("REPLACE INTO `quest_contest_winner` (`quest`, `guid`, `time`) VALUES (%u, %u, " UI64FMTD ")",
-                                         quest, guid, time);
+        CharacterDatabase.PExecute("REPLACE INTO `quest_contest_winner` (`quest`, `guid`, `time`) VALUES (%u, %u, " UI64FMTD ")",
+                                   quest, guid, time);
     }
 
     void DeleteWinner(uint32 quest)
     {
-        CharacterDatabase.DirectPExecute("DELETE FROM `quest_contest_winner` WHERE `quest` = %u", quest);
+        CharacterDatabase.PExecute("DELETE FROM `quest_contest_winner` WHERE `quest` = %u", quest);
     }
 }

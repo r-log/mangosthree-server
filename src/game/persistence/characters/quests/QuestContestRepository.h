@@ -38,8 +38,7 @@ struct QuestContestWinnerRow
     uint64 time = 0;
 };
 
-/// The winners of the quest contests (`quest_contest_winner`): the start-up read and both writes run
-/// synchronously, a contest being won once a week, so a winner is stored before his reward is.
+/// The winners of the quest contests (`quest_contest_winner`): read at start-up, written through the queue.
 namespace QuestContestRepository
 {
     /// Selects every contest's winner.
