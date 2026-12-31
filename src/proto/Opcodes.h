@@ -629,6 +629,9 @@ enum OpcodesList
     CMSG_UPDATE_ACCOUNT_DATA                              = 0x4736, // 4.3.4 15595
     SMSG_UPDATE_ACCOUNT_DATA                              = 0x6837, // 4.3.4 15595
     CMSG_SAVE_CUF_PROFILES                                = 0x730E, // 4.3.4 15595
+    CMSG_REQUEST_RESEARCH_HISTORY                         = 0x3306, // 4.3.4 15595
+    SMSG_SETUP_RESEARCH_HISTORY                           = 0x10B6, // 4.3.4 15595
+    SMSG_RESEARCH_COMPLETE                                = 0x35A6, // 4.3.4 15595
     SMSG_LOAD_CUF_PROFILES                                = 0x50B1, // 4.3.4 15595
     CMSG_SET_ROLE                                         = 0x25B1, // 4.3.4 15595
     CMSG_ROLE_POLL_BEGIN                                  = 0x0430, // 4.3.4 15595

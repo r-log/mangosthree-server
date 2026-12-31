@@ -36,8 +36,12 @@ struct SpellEntry;
 /// Archaeology's part in a cast; the rules are the caster's Archaeology's.
 namespace ResearchCast
 {
-    /// SPELL_CAST_OK unless Archaeology refuses the cast: a survey outside the caster's dig sites.
+    /// SPELL_CAST_OK unless Archaeology refuses the cast: a survey outside the caster's dig sites, or a
+    /// solve that is not of a current project or is not paid for.
     SpellCastResult Check(Unit& caster, SpellEntry const& spell, ResearchPayment const& payment);
+
+    /// Takes what a solve costs and records it, as the cast makes its artifact. Check has passed.
+    void Pay(Unit& caster, SpellEntry const& spell, ResearchPayment const& payment);
 }
 
 #endif

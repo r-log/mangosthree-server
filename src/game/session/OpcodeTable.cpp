@@ -51,6 +51,7 @@
 #include "session/handlers/economy/LootHandlers.h"
 #include "session/handlers/economy/TradeHandlers.h"
 #include "session/handlers/economy/VendorHandlers.h"
+#include "session/handlers/entities/ArchaeologyHandlers.h"
 #include "session/handlers/entities/EnchantHandlers.h"
 #include "session/handlers/entities/NpcHandlers.h"
 #include "session/handlers/entities/ItemHandlers.h"
@@ -703,6 +704,9 @@ void InitializeOpcodes()
     OPCODE(CMSG_UPDATE_ACCOUNT_DATA,                     STATUS_AUTHED,   PROCESS_THREADUNSAFE, &ClientHandlers::HandleUpdateAccountData       );
     OPCODE(SMSG_UPDATE_ACCOUNT_DATA,                     STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(CMSG_SAVE_CUF_PROFILES,                       STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &PlayerHandlers::HandleSaveCUFProfiles         );
+    OPCODE(CMSG_REQUEST_RESEARCH_HISTORY,                STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ArchaeologyHandlers::HandleRequestResearchHistory);
+    OPCODE(SMSG_SETUP_RESEARCH_HISTORY,                  STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_RESEARCH_COMPLETE,                       STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(SMSG_LOAD_CUF_PROFILES,                       STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(CMSG_SET_ROLE,                                STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GroupHandlers::HandleSetRole                  );
     OPCODE(CMSG_ROLE_POLL_BEGIN,                         STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GroupHandlers::HandleRolePollBegin            );

@@ -79,6 +79,7 @@ One stateless class per origin file, in its domain's directory or, for the reque
 | `handlers/entities/` | `CharacterHandlers` | the client's character list, character creation and deletion, a faction set at war, watched or inactive, the tutorial flags and the helm and cloak shown or hidden; the list, the create and the delete answer a tick or two later, through continuations |
 | `handlers/entities/` | `CharacterCustomizeHandlers` | the client's rename and customize at login, declined names, the barber's appearance change, equipment sets, the character list's order, a currency's flags and the load screen; the rename and the customize answer a tick later, through continuations |
 | `handlers/entities/` | `DeathHandlers` | the client's spirit release, corpse reclaim, answer to a resurrection offer, return to the graveyard, and hearth and resurrect |
+| `handlers/entities/` | `ArchaeologyHandlers` | the client's request for its Archaeology history |
 | `handlers/entities/` | `EnchantHandlers` | the client's gift wrapping of an item, gem socketing and the cancelling of a temporary enchantment |
 | `handlers/entities/` | `ItemHandlers` | the client's stack split, item swaps, equipping to a slot or to where an item fits, destroying, reading, refund purchase data, item text and reforging |
 | `handlers/entities/` | `TransmogrifyHandlers` | the changes of the transmogrifier's window |

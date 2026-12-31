@@ -186,6 +186,14 @@ struct SummonRequestFact
     uint32 autoDeclineMs;
 };
 
+/// The player solved an artifact: how often by now, and when first.
+struct ResearchCompleteFact
+{
+    uint32 project;
+    uint32 count;
+    uint32 firstTime;
+};
+
 /// The fish the player's bobber waited for did not bite before the bobber's time ran out.
 struct FishNotHookedFact
 {
@@ -275,6 +283,7 @@ typedef std::function<void(SpiritHealerConfirmFact const&)> SpiritHealerConfirmS
 typedef std::function<void(SummonRequestFact const&)> SummonRequestSink;
 typedef std::function<void(NotificationFact const&)> NotificationSink;
 typedef std::function<void(FishNotHookedFact const&)> FishNotHookedSink;
+typedef std::function<void(ResearchCompleteFact const&)> ResearchCompleteSink;
 typedef std::function<void(MonsterWhisperFact const&)> MonsterWhisperSink;
 typedef std::function<void(SystemMessageFact const&)> SystemMessageSink;
 typedef std::function<void(InitWorldStatesFact const&)> InitWorldStatesSink;

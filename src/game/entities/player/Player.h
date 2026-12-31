@@ -138,6 +138,8 @@ class Pet;
 class AchievementMgr;
 class PlayerTaxi;
 class ArchaeologyMgr;
+struct ResearchCompleteFact;
+namespace PlayerArchaeology { void ReportSolve(Player&, ResearchCompleteFact const&); }
 class CurrencyMgr;
 class HonorMgr;
 class InventoryMgr;
@@ -2841,6 +2843,7 @@ class Player : public Unit
         // free and used points, and the last paid reset's cost and time
         std::unique_ptr<TalentMgr> m_talentMgr;
         std::unique_ptr<CooldownSinks> m_cooldownSinks;
+        friend void PlayerArchaeology::ReportSolve(Player&, ResearchCompleteFact const&);
         std::unique_ptr<ClientCallbacks> m_clientSinks;
         std::unique_ptr<ItemCallbacks> m_itemSinks;
         GroupCallbacks m_groupSinks;

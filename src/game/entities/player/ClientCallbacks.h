@@ -40,7 +40,7 @@ struct CooldownsClearedFact;
 struct CooldownModifiedFact;
 
 /// What the session installs for the player's own client, once, by InstallPlayerPacketSinks
-/// where the player is created: forty-five facts out, one read in.
+/// where the player is created: forty-six facts out, one read in.
 struct ClientCallbacks
 {
     SwingOutOfReachSink swingOutOfReach;
@@ -88,6 +88,7 @@ struct ClientCallbacks
     ControlUpdateSink controlUpdate;
     ActiveMoverSink activeMover;
     TimeSyncRequestSink timeSyncRequest;
+    ResearchCompleteSink researchComplete;
     SecurityLevelQuery securityLevel;
 };
 

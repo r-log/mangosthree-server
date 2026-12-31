@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "entities/player/archaeology/PlayerArchaeology.h"
 #include "session/handlers/spells/SpellHandlers.h"
 
 #include "Platform/Define.h"
@@ -534,7 +535,9 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
         // not have spell in spellbook or spell passive and not casted by client
 
         if (!raidMarker &&
-            ((!moverPlayer->HasActiveSpell(spellId) && !triggeredByAura) || IsPassiveSpell(spellInfo)))
+            ((!moverPlayer->HasActiveSpell(spellId) && !triggeredByAura &&
+              !PlayerArchaeology::IsCurrentProjectSpell(*moverPlayer, spellId)) || // solved, never learned
+             IsPassiveSpell(spellInfo)))
         {
             sLog.outError("World: %s casts spell %u which he shouldn't have", mover->GetGuidStr().c_str(), spellId);
             // cheater? kick? ban?

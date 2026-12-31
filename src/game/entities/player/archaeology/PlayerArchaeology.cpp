@@ -37,11 +37,16 @@
 #include "maps/Map.h"
 #include "Log/Log.h"
 #include "entities/gameobject/GameObject.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerClientFacts.h"
+#include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "Utilities/MathDefines.h"
 #include "Utilities/Util.h"
+#include "Utilities/WorldClock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -59,6 +64,13 @@ namespace
     constexpr uint32 FIND_DATA_XP_LEVEL = 18;           ///< the level its experience is counted to
     constexpr uint32 FIND_DATA_XP_DIFFICULTY = 19;      ///< the QuestXP.dbc column
     constexpr uint32 FIND_DATA_TRIVIAL_SKILL = 24;      ///< no skill from this Archaeology on
+
+    /// The currency's counts per unit.
+    uint32 PrecisionOf(uint32 currency)
+    {
+        CurrencyTypesEntry const* entry = sCurrencyTypesStore.LookupEntry(currency);
+        return entry ? uint32(entry->GetPrecision()) : 1;
+    }
 
     /// Takes the object out of the world, when it is still there.
     void Remove(Player& player, ObjectGuid& guid)
@@ -276,6 +288,59 @@ namespace PlayerArchaeology
 
         mgr.TakeFind(sArchaeologyStore.Catalog(), siteId, ChoiceFor(player), Roll);
         WriteFields(player);
+    }
+
+    bool IsCurrentProjectSpell(Player const& player, uint32 spell)
+    {
+        return player.m_archaeology && player.m_archaeology->IsCurrentProjectSpell(sArchaeologyStore.Catalog(), spell);
+    }
+
+    SpellCastResult CheckSolve(Player& player, ArchaeologyProject const& project, ResearchPayment const& payment)
+    {
+        ArchaeologyRules::Solve solve;
+        solve.project = &project;
+        solve.branch = sArchaeologyStore.Catalog().Branch(project.branch);
+        solve.currentProject = MgrOf(player).CurrentProject(project.branch);
+        solve.skill = player.GetPureSkillValue(SKILL_ARCHAEOLOGY);
+        solve.payment = payment;
+        solve.fragmentsHeld = player.GetCurrencyMgr().GetCount(solve.branch->currency) / PrecisionOf(solve.branch->currency);
+        solve.keystonesHeld = solve.branch->keystoneItem ? player.GetInventoryMgr().GetItemCount(solve.branch->keystoneItem) : 0;
+        return ArchaeologyRules::CheckSolve(solve);
+    }
+
+    void Solve(Player& player, ArchaeologyProject const& project, ResearchPayment const& payment)
+    {
+        if (CheckSolve(player, project, payment) != SPELL_CAST_OK)
+        {
+            return;
+        }
+        ArchaeologyCatalog const& catalog = sArchaeologyStore.Catalog();
+        ArchaeologyBranch const& branch = *catalog.Branch(project.branch);
+        if (payment.keystoneCount)
+        {
+            player.DestroyItemCount(branch.keystoneItem, payment.keystoneCount, true);
+        }
+        uint32 const needed = ArchaeologyRules::FragmentsNeeded(project, payment.keystoneCount);
+        if (needed)
+        {
+            player.ModifyCurrencyCount(branch.currency, -int32(needed * PrecisionOf(branch.currency)), false, false, true);
+        }
+
+        ArchaeologyMgr& mgr = MgrOf(player);
+        mgr.RecordSolve(catalog, project, uint32(WorldClock::NowUnixMs() / 1000), ChoiceFor(player), Roll);
+        WriteFields(player);
+
+        ArchaeologyMgr::History const& history = mgr.Solved().at(project.id);
+        ResearchCompleteFact fact;
+        fact.project = project.id;
+        fact.count = history.count;
+        fact.firstTime = history.firstTime;
+        ReportSolve(player, fact);
+    }
+
+    void ReportSolve(Player& player, ResearchCompleteFact const& fact)
+    {
+        ReportClientFact(player.m_clientSinks->researchComplete, fact);
     }
 
     void Load(Player& player, SqlQueryHolder* holder)

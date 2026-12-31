@@ -507,6 +507,7 @@ void Spell::cast(bool skipCheck)
     // noted before the hits: a target the cast kills takes the combo points with it before the cast is over
     m_usedComboPoints = NeedsComboPoints(m_spellInfo) ? Spells::ComboPointsOf(*m_caster) : 0;
     ConsumeActionBarOverrides(*m_caster, *m_spellInfo);
+    ResearchCast::Pay(*m_caster, *m_spellInfo, m_targets.m_research);  // an Archaeology solve's fragments and keystones
     TakeReagents();                                         // we must remove reagents before HandleEffects to allow place crafted item in same slot
     TakeAmmo();
 

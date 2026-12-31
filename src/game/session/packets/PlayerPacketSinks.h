@@ -26,6 +26,7 @@
 #ifndef MANGOS_H_PLAYERPACKETSINKS
 #define MANGOS_H_PLAYERPACKETSINKS
 
+#include "session/packets/entities/ArchaeologyPackets.h"
 #include "entities/player/PlayerClientFacts.h"
 #include "WorldPacket.h"
 #include "session/packets/combat/AttackSwingPackets.h"
@@ -114,6 +115,7 @@ Callbacks ClientCallbacksToSession(Owner* owner)
     callbacks.spiritHealerConfirm = FactToSession(owner, &BuildSpiritHealerConfirmPacket);
     callbacks.summonRequest = FactToSession(owner, &BuildSummonRequestPacket);
     callbacks.fishNotHooked = FactToSession(owner, &BuildFishNotHookedPacket);
+    callbacks.researchComplete = FactToSession(owner, &BuildResearchCompletePacket);
     callbacks.initWorldStates = FactToSession(owner, &BuildInitWorldStatesPacket);
     callbacks.worldStateUpdate = FactToSession(owner, &BuildUpdateWorldStatePacket);
     callbacks.controlUpdate = FactToSession(owner, &BuildClientControlUpdatePacket);

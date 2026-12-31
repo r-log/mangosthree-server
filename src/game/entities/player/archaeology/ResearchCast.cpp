@@ -45,14 +45,34 @@ namespace
 
 namespace ResearchCast
 {
-    SpellCastResult Check(Unit& caster, SpellEntry const& spell, ResearchPayment const& /*payment*/)
+    SpellCastResult Check(Unit& caster, SpellEntry const& spell, ResearchPayment const& payment)
     {
-        if (!IsSpellHaveEffect(&spell, SPELL_EFFECT_SURVEY))
+        if (IsSpellHaveEffect(&spell, SPELL_EFFECT_SURVEY))
+        {
+            Player* player = CharacterOf(caster);
+            return !player || PlayerArchaeology::IsAtDigSite(*player) ? SPELL_CAST_OK : SPELL_FAILED_NOT_HERE;
+        }
+
+        ArchaeologyProject const* project = sArchaeologyStore.Catalog().ProjectOfSpell(spell.ID);
+        if (!project)
         {
             return SPELL_CAST_OK;
         }
         Player* player = CharacterOf(caster);
-        return !player || PlayerArchaeology::IsAtDigSite(*player) ? SPELL_CAST_OK : SPELL_FAILED_NOT_HERE;
+        return player ? PlayerArchaeology::CheckSolve(*player, *project, payment) : SPELL_CAST_OK;
+    }
+
+    void Pay(Unit& caster, SpellEntry const& spell, ResearchPayment const& payment)
+    {
+        ArchaeologyProject const* project = sArchaeologyStore.Catalog().ProjectOfSpell(spell.ID);
+        if (!project)
+        {
+            return;
+        }
+        if (Player* player = CharacterOf(caster))
+        {
+            PlayerArchaeology::Solve(*player, *project, payment);
+        }
     }
 }
 

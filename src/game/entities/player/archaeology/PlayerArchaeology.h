@@ -32,6 +32,7 @@
 class Player;
 class SqlQueryHolder;
 struct Loot;
+struct ResearchCompleteFact;
 
 /// A character's Archaeology, on the owner's side: what drives ArchaeologyMgr.
 namespace PlayerArchaeology
@@ -69,6 +70,19 @@ namespace PlayerArchaeology
     /// The loot of `guid` is taken: when it is the shown find it gives skill and experience and
     /// counts for its dig site, once.
     void FindTaken(Player& player, ObjectGuid guid);
+
+    /// Whether the spell solves one of the character's current projects.
+    bool IsCurrentProjectSpell(Player const& player, uint32 spell);
+
+    /// SPELL_CAST_OK when the character may solve the project with what it offers.
+    SpellCastResult CheckSolve(Player& player, ArchaeologyProject const& project, ResearchPayment const& payment);
+
+    /// Takes the fragments and keystones, records the solve, gives the race its next project and tells
+    /// the client. Does nothing when CheckSolve would refuse.
+    void Solve(Player& player, ArchaeologyProject const& project, ResearchPayment const& payment);
+
+    /// Tells the character's client of a solve.
+    void ReportSolve(Player& player, ResearchCompleteFact const& fact);
 
     /// A random whole number from `min` to `max`.
     uint32 Roll(uint32 min, uint32 max);

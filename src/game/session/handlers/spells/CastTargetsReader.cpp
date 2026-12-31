@@ -33,6 +33,42 @@
 
 #include <algorithm>
 
+/// The keystones and fragments of an Archaeology solve: at most one of each, keystones first.
+static void ReadResearchPayment(WorldPacket& packet, ResearchPayment& payment)
+{
+    payment = ResearchPayment();
+    uint32 count;
+    packet >> count;
+    if (count > 2)                      // the client sends no more: drop the rest of the packet
+    {
+        payment.malformed = true;
+        packet.rpos(packet.wpos());
+        return;
+    }
+
+    for (uint32 i = 0; i < count; ++i)
+    {
+        uint8 kind;
+        uint32 id;
+        uint32 amount;
+        packet >> kind >> id >> amount;
+        if (kind == 1 && !payment.currencyId && amount <= uint32(INT32_MAX))
+        {
+            payment.currencyId = id;
+            payment.currencyCount = amount;
+        }
+        else if (kind == 2 && !payment.keystoneItem && amount <= uint32(INT32_MAX))
+        {
+            payment.keystoneItem = id;
+            payment.keystoneCount = amount;
+        }
+        else
+        {
+            payment.malformed = true;
+        }
+    }
+}
+
 void ReadAdditionalCastData(WorldPacket& packet, uint8 castFlags, SpellCastTargets& targets)
 {
     if (castFlags & 0x02)               // has trajectory data
@@ -53,24 +89,7 @@ void ReadAdditionalCastData(WorldPacket& packet, uint8 castFlags, SpellCastTarge
     }
     else if (castFlags & 0x08)          // has archaeology weight
     {
-        uint32 count;
-        uint8 type;
-        packet >> count;
-        for (uint32 i = 0; i < count; ++i)
-        {
-            packet >> type;
-            switch (type)
-            {
-                case 1:                         // Fragments
-                    packet >> Unused<uint32>(); // Currency entry
-                    packet >> Unused<uint32>(); // Currency count
-                    break;
-                case 2:                         // Keystones
-                    packet >> Unused<uint32>(); // Item entry
-                    packet >> Unused<uint32>(); // Item count
-                    break;
-            }
-        }
+        ReadResearchPayment(packet, targets.m_research);
     }
 }
 
