@@ -501,8 +501,9 @@ namespace Harness
             bool m_held = false;
         };
 
-        /// 4726: Anti-Venom (poisons to level 25) takes a poison of level 17 and leaves one of 35 and one of 60; Strong
-        /// Anti-Venom (35) then takes the 35, and Powerful (60) the 60.
+        /// 4726: Anti-Venom (poisons to level 25) takes a poison of level 17 and leaves one of 30 and one of 50; Strong
+        /// Anti-Venom (35) then takes the 30, and Powerful (60) the 50. Three icons, as poisons of one icon replace each
+        /// other.
         class AntiVenom : public CookAidScenario
         {
         public:
@@ -512,7 +513,7 @@ namespace Harness
             {
                 Player* p = Stand();
                 if (!p || !Give(*p, 6452) || !Give(*p, 6453) || !Give(*p, 19440) || !Poison(*p, kLow) ||
-                    !Poison(*p, kMiddle) || !Poison(*p, kHigh))
+                    !Poison(*p, kMiddle) || !Poison(*p, kHigh) || Held(*p) != "111")
                 {
                     Done({}, "weak=INVALID(spawn, store or poison failed)");
                     return;
@@ -535,8 +536,8 @@ namespace Harness
 
         private:
             static const uint32 kLow = 3396;                // Corrosive Poison, level 17
-            static const uint32 kMiddle = 16401;            // Poison, level 35
-            static const uint32 kHigh = 17292;              // Poison, level 60
+            static const uint32 kMiddle = 14795;            // Venomhide Poison, level 30
+            static const uint32 kHigh = 18949;              // Atal'ai Poison, level 50
 
             /// The poison's auras on him, as the poisoner's cast would leave them.
             static bool Poison(Player& p, uint32 spell)
