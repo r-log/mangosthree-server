@@ -219,6 +219,11 @@ struct QuestLocale
     std::vector<std::string> PortraitTurnInText;
 };
 
+/// A quest's money as a player of `playerLevel` is paid or charged it. `byLevel` is the quest's column of
+/// `quest_money_level`, level 1 first, empty when the quest pays the amount of its own row; a level above the
+/// table is paid as its last one. A reward is scaled by `moneyRate`, a cost (negative) is not.
+int32 QuestMoney(int32 rewOrReqMoney, std::vector<uint32> const& byLevel, uint32 playerLevel, float moneyRate);
+
 // This Quest class provides a convenient way to access a few pretotaled (cached) quest details,
 // all base quest information, and any utility functions such as generating the amount of
 // xp to give
@@ -278,7 +283,12 @@ class Quest
         std::string GetPortraitGiverText() const { return PortraitGiverText; }
         std::string GetPortraitTurnInName() const { return PortraitTurnInName; }
         std::string GetPortraitTurnInText() const { return PortraitTurnInText; }
-        int32  GetRewOrReqMoney() const;
+        /// The money a player of this level is paid (positive) or charged (negative).
+        int32  GetRewOrReqMoney(uint32 playerLevel) const;
+        /// The amount of the quest's row, whatever the player's level: for what is asked of a player (negative).
+        /// A reward that follows the level is not this amount.
+        int32  GetRewOrReqMoneyNoLevel() const;
+        uint32 GetRewMoneyId() const { return RewMoneyId; }
         uint32 GetRewHonorAddition() const { return RewHonorAddition; }
         float GetRewHonorMultiplier() const { return RewHonorMultiplier; }
         uint32 GetRewMoneyMaxLevel() const { return RewMoneyMaxLevel; }
@@ -414,6 +424,8 @@ class Quest
         float RewHonorMultiplier;
         int32  RewOrReqMoney;
         uint32 RewMoneyMaxLevel;
+        uint32 RewMoneyId;                      ///< column of `quest_money_level`, 0 for none
+        std::vector<uint32> RewMoneyByLevel;    ///< that column, level 1 first
         uint32 RewSkill;
         uint32 RewSkillValue;
         uint32 RewSpell;

@@ -35,6 +35,21 @@
 #include "WorldPacket.h"
 #include "combat/Formulas.h"
 #include "data/hooks/GameConfig.h"
+#include "entities/player/quests/QuestRewardRules.h"
+
+/// The money the details and reward windows show: at the maximum level the greater of the money in place of
+/// experience and the reward money, as the payment gives it. What a quest costs (negative) is shown at every
+/// level: the client asks before it lets the player pay.
+static int32 RewardWindowMoney(Player const& player, Quest const& quest)
+{
+    int32 const money = quest.GetRewOrReqMoney(player.getLevel());
+    if (money < 0 || player.getLevel() < sGameConfig.getConfig(CONFIG_UINT32_MAX_PLAYER_LEVEL))
+    {
+        return money;
+    }
+
+    return int32(QuestRewardRules::MaxLevelMoney(quest.GetRewMoneyMaxLevel(), money, sGameConfig.getConfig(CONFIG_FLOAT_RATE_DROP_MONEY)));
+}
 
 void SessionGossipNotices::SendQuestGiverQuestList(PlayerSession& session, QuestMenu const& questMenu, QEmote eEmote, const std::string& Title, ObjectGuid npcGUID)
 {
@@ -194,15 +209,7 @@ void SessionGossipNotices::SendQuestGiverQuestDetails(PlayerSession& session, Qu
             data << uint32(0);
         }
 
-    // send rewMoneyMaxLevel explicit for max player level, else send RewOrReqMoney
-    if (session.GetPlayer()->getLevel() >= sGameConfig.getConfig(CONFIG_UINT32_MAX_PLAYER_LEVEL))
-    {
-        data << pQuest->GetRewMoneyMaxLevel();
-    }
-    else
-    {
-        data << pQuest->GetRewOrReqMoney();
-    }
+    data << RewardWindowMoney(*session.GetPlayer(), *pQuest);
 
     data << pQuest->XPValue(session.GetPlayer()->getLevel());
 
@@ -358,10 +365,11 @@ void SessionGossipNotices::SendQuestQueryResponse(PlayerSession& session, Quest 
         data << uint32(0);                                  // Hide money rewarded
     else*/
     {
-        data << uint32(pQuest->GetRewOrReqMoney());         // reward money (below max lvl)
+        data << uint32(pQuest->GetRewOrReqMoney(session.GetPlayer()->getLevel())); // reward money (below max lvl)
     }
 
-    data << uint32(pQuest->GetRewMoneyMaxLevel());          // used in XP calculation at client
+    // at the maximum level the client's quest log shows the greater of this and the reward money
+    data << QuestRewardRules::MaxLevelMoney(pQuest->GetRewMoneyMaxLevel(), 0, sGameConfig.getConfig(CONFIG_FLOAT_RATE_DROP_MONEY));
     data << uint32(pQuest->GetRewSpell());                  // reward spell, this spell will display (icon) (casted if RewSpellCast==0)
     data << uint32(pQuest->GetRewSpellCast());              // casted spell
 
@@ -619,15 +627,7 @@ void SessionGossipNotices::SendQuestGiverOfferReward(PlayerSession& session, Que
             data << uint32(0);
         }
 
-    // send rewMoneyMaxLevel explicit for max player level, else send RewOrReqMoney
-    if (session.GetPlayer()->getLevel() >= sGameConfig.getConfig(CONFIG_UINT32_MAX_PLAYER_LEVEL))
-    {
-        data << uint32(pQuest->GetRewMoneyMaxLevel());
-    }
-    else
-    {
-        data << uint32(pQuest->GetRewOrReqMoney());
-    }
+    data << uint32(RewardWindowMoney(*session.GetPlayer(), *pQuest));
 
     // xp
     data << uint32(pQuest->XPValue(session.GetPlayer()->getLevel()));
@@ -740,7 +740,7 @@ void SessionGossipNotices::SendQuestGiverRequestItems(PlayerSession& session, Qu
     data << uint32(pQuest->GetSuggestedPlayers());          // SuggestedGroupNum
 
     // Add the required money
-    data << uint32(pQuest->GetRewOrReqMoney() < 0 ? -pQuest->GetRewOrReqMoney() : 0);
+    data << uint32(pQuest->GetRewOrReqMoneyNoLevel() < 0 ? -pQuest->GetRewOrReqMoneyNoLevel() : 0);
 
     // Add the required items
     data << uint32(pQuest->GetReqItemsCount());

@@ -220,6 +220,20 @@ struct QuestTemplateRow
     uint32 completeScript = 0;
     uint32 minimapTargetMark = 0;
     uint32 rewRepMask = 0;
+    uint32 rewMoneyId = 0;
+};
+
+enum
+{
+    /// The money columns of `quest_money_level`: the shares a quest can pay by the player's level.
+    QUEST_MONEY_LEVEL_ROW_COLUMNS = 8
+};
+
+/// One `quest_money_level` row: the reward money of each share at a level.
+struct QuestMoneyLevelRow
+{
+    uint32 level = 0;
+    uint32 money[QUEST_MONEY_LEVEL_ROW_COLUMNS] = {};
 };
 
 /// The quest data on the world database: `ObjectMgr`'s quest, quest relation and quest point of interest loads, at
@@ -229,6 +243,9 @@ namespace QuestDataRepository
 {
     /// Selects every quest (`quest_template`).
     std::vector<QuestTemplateRow> QueryQuests();
+
+    /// Selects the reward money by level (`quest_money_level`), in the order of the levels.
+    std::vector<QuestMoneyLevelRow> QueryQuestMoneyLevels();
 
     /// Selects every quest's localised texts (`locales_quest`).
     std::vector<QuestLocaleRow> QueryQuestLocales();

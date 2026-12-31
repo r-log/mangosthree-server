@@ -49,6 +49,9 @@
 #include "data/dbc/DBCStores.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 
+#include <algorithm>
+#include <vector>
+
 static_assert(int(QUEST_TEMPLATE_ROW_OBJECTIVES) == int(QUEST_OBJECTIVES_COUNT), "a quest template row holds every objective");
 static_assert(int(QUEST_TEMPLATE_ROW_ITEM_OBJECTIVES) == int(QUEST_ITEM_OBJECTIVES_COUNT), "a quest template row holds every item objective");
 static_assert(int(QUEST_TEMPLATE_ROW_SOURCE_ITEMS) == int(QUEST_SOURCE_ITEM_IDS_COUNT), "a quest template row holds every source item");
@@ -212,6 +215,7 @@ Quest::Quest(QuestTemplateRow const& row)
     RewHonorMultiplier = row.rewHonorMultiplier;
     RewOrReqMoney = row.rewOrReqMoney;
     RewMoneyMaxLevel = row.rewMoneyMaxLevel;
+    RewMoneyId = row.rewMoneyId;
     RewSpell = row.rewSpell;
     RewSpellCast = row.rewSpellCast;
     RewMailTemplateId = row.rewMailTemplateId;
@@ -414,12 +418,28 @@ uint32 Quest::XPValue(uint32 level) const
     return 0;
 }
 
-/**
- * @brief Returns the quest reward or required money after server rate adjustments.
- *
- * @return int32 The adjusted reward or required money value.
- */
-int32  Quest::GetRewOrReqMoney() const
+int32 QuestMoney(int32 rewOrReqMoney, std::vector<uint32> const& byLevel, uint32 playerLevel, float moneyRate)
+{
+    if (rewOrReqMoney < 0)
+    {
+        return rewOrReqMoney;
+    }
+
+    if (!byLevel.empty())
+    {
+        uint32 const level = std::max<uint32>(1, std::min<uint32>(playerLevel, uint32(byLevel.size())));
+        rewOrReqMoney = int32(byLevel[level - 1]);
+    }
+
+    return int32(rewOrReqMoney * moneyRate);
+}
+
+int32 Quest::GetRewOrReqMoney(uint32 playerLevel) const
+{
+    return QuestMoney(RewOrReqMoney, RewMoneyByLevel, playerLevel, sGameConfig.getConfig(CONFIG_FLOAT_RATE_DROP_MONEY));
+}
+
+int32 Quest::GetRewOrReqMoneyNoLevel() const
 {
     if (RewOrReqMoney <= 0)
     {

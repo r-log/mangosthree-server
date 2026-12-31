@@ -630,9 +630,10 @@ namespace Harness
             AddRow(f, "RewCurrencyId", i, q->RewCurrencyId[i]);
             AddRow(f, "RewCurrencyCount", i, q->RewCurrencyCount[i]);
         }
-        // What RewardQuest pays: RewOrReqMoney is read through GetRewOrReqMoney, which scales a
-        // positive value by Rate.Drop.Money, so the fingerprint holds the value the reward uses.
-        Add(f, "RewOrReqMoney", q->GetRewOrReqMoney());
+        // The row's amount, a positive one scaled by Rate.Drop.Money, and the column of
+        // `quest_money_level` that replaces it by the player's level (0 for none).
+        Add(f, "RewOrReqMoney", q->GetRewOrReqMoneyNoLevel());
+        Add(f, "RewMoneyId", q->GetRewMoneyId());
         Add(f, "RewMoneyMaxLevel", q->GetRewMoneyMaxLevel());
         Add(f, "RewHonorAddition", q->GetRewHonorAddition());
         Add(f, "RewHonorMultiplier(x1000)", int64(q->GetRewHonorMultiplier() * 1000.0f));
@@ -830,10 +831,10 @@ namespace Harness
                 t.zones.insert(uint32(q->GetZoneOrSort()));
             }
             const uint64 money = r.startLevel < maxLevel
-                                 ? uint64(std::max<int32>(q->GetRewOrReqMoney(), 0))
-                                 : uint64(std::max<int64>(int64(q->GetRewMoneyMaxLevel() * sGameConfig.getConfig(CONFIG_FLOAT_RATE_DROP_MONEY)), int64(q->GetRewOrReqMoney())));
+                                 ? uint64(std::max<int32>(q->GetRewOrReqMoney(r.startLevel), 0))
+                                 : uint64(std::max<int64>(int64(q->GetRewMoneyMaxLevel() * sGameConfig.getConfig(CONFIG_FLOAT_RATE_DROP_MONEY)), int64(q->GetRewOrReqMoney(r.startLevel))));
             t.questMoney = money * rewards;
-            t.moneyMoves = t.moneyMoves || t.questMoney != 0 || q->GetRewOrReqMoney() < 0;
+            t.moneyMoves = t.moneyMoves || t.questMoney != 0 || q->GetRewOrReqMoneyNoLevel() < 0;
             if (plan.choice < QUEST_REWARD_CHOICES_COUNT)
             {
                 AddItem(t, q->RewChoiceItemId[plan.choice], q->RewChoiceItemCount[plan.choice] * rewards);

@@ -1347,7 +1347,8 @@ namespace Harness
             e["ReqCreatureOrGOCount2"] = 5;
             e["RewXPId"] = 5;
             e["RewOrReqMoney"] = 15;
-            e["RewMoneyMaxLevel"] = 9300;
+            e["RewMoneyId"] = 5;
+            e["RewMoneyMaxLevel"] = 165400;
             return e;
         }
     };
@@ -2295,7 +2296,7 @@ namespace Harness
             e["RewXPId"] = 5;
             e["RewCurrencyId1"] = 361;
             e["RewCurrencyCount1"] = 1;
-            e["RewMoneyMaxLevel"] = 9300;
+            e["RewMoneyMaxLevel"] = 165400;
             return e;
         }
     };

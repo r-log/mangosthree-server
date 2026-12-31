@@ -543,9 +543,9 @@ bool Player::CanCompleteQuest(uint32 quest_id) const
         return false;
     }
 
-    if (qInfo->GetRewOrReqMoney() < 0)
+    if (qInfo->GetRewOrReqMoneyNoLevel() < 0)
     {
-        if (GetMoney() < uint64(-qInfo->GetRewOrReqMoney()))
+        if (GetMoney() < uint64(-qInfo->GetRewOrReqMoneyNoLevel()))
         {
             return false;
         }
@@ -682,8 +682,8 @@ bool Player::CanRewardQuest(Quest const* pQuest, bool msg) const
         }
     }
 
-    // prevent receive reward with low money and GetRewOrReqMoney() < 0
-    if (!QuestRewardRules::CanPayRequiredMoney(pQuest->GetRewOrReqMoney(), GetMoney()))
+    // prevent receive reward with low money and a quest that asks for money
+    if (!QuestRewardRules::CanPayRequiredMoney(pQuest->GetRewOrReqMoneyNoLevel(), GetMoney()))
     {
         return false;
     }
@@ -1023,23 +1023,26 @@ void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver,
     uint32 xpShown = 0;
     uint32 moneyShown = 0;
 
+    // By the level before the experience: what the reward window showed.
+    int32 const rewMoney = pQuest->GetRewOrReqMoney(getLevel());
+
     if (getLevel() < sGameConfig.getConfig(CONFIG_UINT32_MAX_PLAYER_LEVEL))
     {
         xpShown = GiveXP(xp , NULL);
 
         // Give player extra money (for max level already included in pQuest->GetRewMoneyMaxLevel())
-        if (pQuest->GetRewOrReqMoney() > 0)
+        if (rewMoney > 0)
         {
-            ModifyMoney(pQuest->GetRewOrReqMoney());
-            moneyShown = uint32(pQuest->GetRewOrReqMoney());
-            GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_MONEY_FROM_QUEST_REWARD, pQuest->GetRewOrReqMoney());
+            ModifyMoney(rewMoney);
+            moneyShown = uint32(rewMoney);
+            GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_MONEY_FROM_QUEST_REWARD, rewMoney);
         }
     }
     else
     {
         // reward money for max level already included in pQuest->GetRewMoneyMaxLevel().
         // reward money used if > xp replacement money
-        uint32 money = QuestRewardRules::MaxLevelMoney(pQuest->GetRewMoneyMaxLevel(), pQuest->GetRewOrReqMoney(), sGameConfig.getConfig(CONFIG_FLOAT_RATE_DROP_MONEY));
+        uint32 money = QuestRewardRules::MaxLevelMoney(pQuest->GetRewMoneyMaxLevel(), rewMoney, sGameConfig.getConfig(CONFIG_FLOAT_RATE_DROP_MONEY));
 
         ModifyMoney(money);
         moneyShown = money;
@@ -1047,9 +1050,9 @@ void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver,
     }
 
     // req money case
-    if (pQuest->GetRewOrReqMoney() < 0)
+    if (rewMoney < 0)
     {
-        ModifyMoney(pQuest->GetRewOrReqMoney());
+        ModifyMoney(rewMoney);
     }
 
     // reward currency
@@ -2371,13 +2374,13 @@ void Player::MoneyChanged(uint32 count)
         }
 
         Quest const* qInfo = sObjectMgr.GetQuestTemplate(questid);
-        if (qInfo && qInfo->GetRewOrReqMoney() < 0)
+        if (qInfo && qInfo->GetRewOrReqMoneyNoLevel() < 0)
         {
             QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
             if (q_status.m_status == QUEST_STATUS_INCOMPLETE)
             {
-                if (int32(count) >= -qInfo->GetRewOrReqMoney())
+                if (int32(count) >= -qInfo->GetRewOrReqMoneyNoLevel())
                 {
                     if (CanCompleteQuest(questid))
                     {
@@ -2387,7 +2390,7 @@ void Player::MoneyChanged(uint32 count)
             }
             else if (q_status.m_status == QUEST_STATUS_COMPLETE)
             {
-                if (int32(count) < -qInfo->GetRewOrReqMoney())
+                if (int32(count) < -qInfo->GetRewOrReqMoneyNoLevel())
                 {
                     IncompleteQuest(questid);
                 }

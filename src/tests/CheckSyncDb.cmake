@@ -551,7 +551,8 @@ set(ALLOW_QuestDataRepository_cpp
     "QueryResult* result = WorldDatabase.Query(\"SELECT `quest`, `rotation`, `choice` FROM `quest_daily_rotation`\")\;"
     "QueryResult* result = WorldDatabase.Query(\"SELECT `questId`, `poiId`, `objIndex`, `mapId`, `mapAreaId`, `floorId`, `unk3`, `unk4` FROM `quest_poi`\")\;"
     "QueryResult* result = WorldDatabase.Query(\"SELECT `questId`, `poiId`, `x`, `y` FROM `quest_poi_points`\")\;"
-    "QueryResult* result = WorldDatabase.Query(\"SELECT `quest`, `consolation_quest` FROM `quest_contest`\")\;")
+    "QueryResult* result = WorldDatabase.Query(\"SELECT `quest`, `consolation_quest` FROM `quest_contest`\")\;"
+    "QueryResult* result = WorldDatabase.Query(\"SELECT `level`, `money1`, `money2`, `money3`, `money4`, `money5`, `money6`, `money7`, `money8` \"")
 
 set(ALLOW_ReputationDataRepository_cpp
     "QueryResult* result = WorldDatabase.Query(\"SELECT `faction`, `quest_rate`, `creature_rate`, `spell_rate` FROM `reputation_reward_rate`\")\;"

@@ -95,6 +95,22 @@ TEST(QuestDataRepository_DailyRotations)
     CHECK_EQ(rows[1].quest, 2000u);
 }
 
+TEST(QuestDataRepository_QuestMoneyLevels)
+{
+    Db db;
+    db.query.Answer("SELECT", FakeRows{
+        FakeRow{"1", "11", "12", "13", "14", "15", "16", "17", "18"},
+        FakeRow{"2", "21", "22", "23", "24", "25", "26", "27", "28"},
+    });
+    std::vector<QuestMoneyLevelRow> rows = QuestDataRepository::QueryQuestMoneyLevels();
+    REQUIRE(rows.size() == 2);
+    CHECK_EQ(rows[0].level, 1u);
+    CHECK_EQ(rows[0].money[0], 11u);
+    CHECK_EQ(rows[0].money[7], 18u);
+    CHECK_EQ(rows[1].level, 2u);
+    CHECK_EQ(rows[1].money[4], 25u);
+}
+
 // Each column of a `quest_template` row lands in its member, and the rows come back in order.
 TEST(QuestDataRepository_Quests)
 {
@@ -117,7 +133,7 @@ TEST(QuestDataRepository_Quests)
             "1137", "1138", "1139", "1140", "1141", "1142", "1143.5", "1144.5", "1145", "1146",
             "1147", "1148", "1149", "1150", "1151", "1152", "1153", "1154", "1155", "-1156",
             "-1157", "-1158", "-1159", "-1160", "-1161", "-1162", "-1163", "1164", "1165",
-            "1166", "1167", "1168", "1169"},
+            "1166", "1167", "1168", "1169", "1170"},
         FakeRow{"2000", "2001", "-2002", "2003", "-2004", "2005", "2006", "2007", "2008", "2009",
             "2010", "-2011", "2012", "-2013", "2014", "-2015", "2016", "2017", "20018", "20019",
             "2020", "2021", "2022", "2023", "2024", "-2025", "-2026", "-2027", "2028", "2029",
@@ -135,7 +151,7 @@ TEST(QuestDataRepository_Quests)
             "2137", "2138", "2139", "2140", "2141", "2142", "2143.5", "2144.5", "2145", "2146",
             "2147", "2148", "2149", "2150", "2151", "2152", "2153", "2154", "2155", "-2156",
             "-2157", "-2158", "-2159", "-2160", "-2161", "-2162", "-2163", "2164", "2165",
-            "2166", "2167", "2168", "2169"},
+            "2166", "2167", "2168", "2169", "2170"},
     });
     std::vector<QuestTemplateRow> rows = QuestDataRepository::QueryQuests();
     REQUIRE(rows.size() == 2);
@@ -309,6 +325,7 @@ TEST(QuestDataRepository_Quests)
     CHECK_EQ(rows[0].completeScript, 1167u);
     CHECK_EQ(rows[0].minimapTargetMark, 1168u);
     CHECK_EQ(rows[0].rewRepMask, 1169u);
+    CHECK_EQ(rows[0].rewMoneyId, 1170u);
     CHECK_EQ(rows[1].entry, 2000u);
 }
 

@@ -272,7 +272,7 @@ bool ChatHandler::HandleQuestCompleteCommand(char* args)
     }
 
     // If the quest requires money
-    int32 ReqOrRewMoney = pQuest->GetRewOrReqMoney();
+    int32 ReqOrRewMoney = pQuest->GetRewOrReqMoney(player->getLevel());
     if (ReqOrRewMoney < 0)
     {
         player->ModifyMoney(-ReqOrRewMoney);

@@ -191,6 +191,7 @@ namespace QuestDataRepository
         row.completeScript = fields[167].GetUInt32();
         row.minimapTargetMark = fields[168].GetUInt32();
         row.rewRepMask = fields[169].GetUInt32();
+        row.rewMoneyId = fields[170].GetUInt32();
         return row;
     }
 
@@ -249,7 +250,9 @@ namespace QuestDataRepository
                                                   //   160                    161                       162                       163
                                                   "`OfferRewardEmoteDelay1`, `OfferRewardEmoteDelay2`, `OfferRewardEmoteDelay3`, `OfferRewardEmoteDelay4`,"
                                                   //   164         165            166            167
-                                                  "`SoundAccept`, `SoundTurnIn`, `StartScript`, `CompleteScript`, `MinimapTargetMark`, `RewRepMask`"
+                                                  "`SoundAccept`, `SoundTurnIn`, `StartScript`, `CompleteScript`, `MinimapTargetMark`, `RewRepMask`,"
+                                                  //   170
+                                                  "`RewMoneyId`"
                                                   " FROM `quest_template`");
         return ReadRows<QuestTemplateRow>(result, ReadQuestTemplate);
     }
@@ -317,6 +320,22 @@ namespace QuestDataRepository
     {
         QueryResult* result = WorldDatabase.PQuery("SELECT `entry`, `quest` FROM `quest_relations` WHERE `actor` = %d", actor);
         return ReadRows<QuestRelationRow>(result, ReadQuestRelation);
+    }
+
+    std::vector<QuestMoneyLevelRow> QueryQuestMoneyLevels()
+    {
+        QueryResult* result = WorldDatabase.Query("SELECT `level`, `money1`, `money2`, `money3`, `money4`, `money5`, `money6`, `money7`, `money8` "
+                                                  "FROM `quest_money_level` ORDER BY `level`");
+        return ReadRows<QuestMoneyLevelRow>(result, [](Field* fields)
+        {
+            QuestMoneyLevelRow row;
+            row.level = fields[0].GetUInt32();
+            for (int i = 0; i < QUEST_MONEY_LEVEL_ROW_COLUMNS; ++i)
+            {
+                row.money[i] = fields[1 + i].GetUInt32();
+            }
+            return row;
+        });
     }
 
     std::vector<QuestContestRow> QueryContests()

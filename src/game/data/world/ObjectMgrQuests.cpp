@@ -77,6 +77,23 @@ void ObjectMgr::LoadQuests()
         return;
     }
 
+    // the reward money by level, one vector a column of the table, level 1 first
+    std::vector<uint32> moneyColumns[QUEST_MONEY_LEVEL_ROW_COLUMNS];
+    std::vector<QuestMoneyLevelRow> const moneyRows = QuestDataRepository::QueryQuestMoneyLevels();
+    bool moneyTable = moneyRows.size() == DEFAULT_MAX_LEVEL;
+    for (size_t i = 0; moneyTable && i < moneyRows.size(); ++i)
+    {
+        moneyTable = moneyRows[i].level == i + 1;
+        for (int column = 0; column < QUEST_MONEY_LEVEL_ROW_COLUMNS; ++column)
+        {
+            moneyColumns[column].push_back(moneyRows[i].money[column]);
+        }
+    }
+    if (!moneyTable)
+    {
+        sLog.outErrorDb("Table `quest_money_level` does not hold the levels 1 to %u, no quest pays by the player's level.", uint32(DEFAULT_MAX_LEVEL));
+    }
+
     // create multimap previous quest for each existing quest
     // some quests can have many previous maps set by NextQuestId in previous quest
     // for example set of race quests can lead to single not race specific quest
@@ -86,6 +103,19 @@ void ObjectMgr::LoadQuests()
         bar.step();
 
         Quest* newQuest = new Quest(row);
+        if (row.rewMoneyId)
+        {
+            if (row.rewMoneyId > QUEST_MONEY_LEVEL_ROW_COLUMNS || row.questLevel != -1 || row.rewOrReqMoney < 0)
+            {
+                sLog.outErrorDb("Quest %u has `RewMoneyId` = %u, but only a quest of `QuestLevel` -1 with no cost takes a column from 1 to %u, ignored.",
+                                row.entry, row.rewMoneyId, uint32(QUEST_MONEY_LEVEL_ROW_COLUMNS));
+                newQuest->RewMoneyId = 0;
+            }
+            else if (moneyTable)
+            {
+                newQuest->RewMoneyByLevel = moneyColumns[row.rewMoneyId - 1];
+            }
+        }
         m_quests->Set(newQuest->GetQuestId(), newQuest);
     }
 

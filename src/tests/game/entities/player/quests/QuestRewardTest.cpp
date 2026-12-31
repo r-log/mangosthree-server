@@ -61,6 +61,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -500,6 +501,49 @@ TEST(QuestReward_MaxLevelMoneyTable)
     for (Row const& row : rows)
     {
         CHECK_EQ(QuestRewardRules::MaxLevelMoney(row.rewMoneyMaxLevel, row.rewOrReqMoney, row.rate), row.money);
+    }
+}
+
+TEST(QuestReward_MoneyByLevelTable)
+{
+    // the column of share 1 of the quest money table at the levels that are read, 85 entries
+    std::vector<uint32> byLevel(85, 0);
+    byLevel[0] = 15;
+    byLevel[11] = 500;
+    byLevel[55] = 8500;
+    byLevel[69] = 44000;
+    byLevel[75] = 62000;
+    byLevel[84] = 94000;
+
+    struct Row
+    {
+        int32 rewOrReqMoney;
+        bool follows;
+        uint32 level;
+        float rate;
+        int32 money;
+    };
+    const Row rows[] =
+    {
+        { 15,    true,  1,   1.0f, 15 },
+        { 15,    true,  12,  1.0f, 500 },
+        { 15,    true,  56,  1.0f, 8500 },
+        { 15,    true,  70,  1.0f, 44000 },
+        { 15,    true,  76,  1.0f, 62000 },
+        { 15,    true,  85,  1.0f, 94000 },
+        { 15,    true,  90,  1.0f, 94000 },     // above the table: its last level
+        { 15,    true,  0,   1.0f, 15 },
+        { 15,    true,  56,  2.0f, 17000 },     // Rate.Drop.Money
+        { 15,    false, 56,  1.0f, 15 },        // share 0: the row's amount
+        { 15,    false, 56,  2.0f, 30 },
+        { -5000, true,  56,  2.0f, -5000 },     // a cost: neither the table nor the rate
+        { -5000, false, 56,  2.0f, -5000 },
+        { 0,     false, 56,  1.0f, 0 },
+    };
+
+    for (Row const& row : rows)
+    {
+        CHECK_EQ(QuestMoney(row.rewOrReqMoney, row.follows ? byLevel : std::vector<uint32>(), row.level, row.rate), row.money);
     }
 }
 
