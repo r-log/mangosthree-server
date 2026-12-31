@@ -24,6 +24,7 @@
  */
 
 #include "LootMgr.h"
+#include "TailoringCloth.h"
 #include "Log/Log.h"
 #include "social/groups/Group.h"
 #include "data/world/ObjectMgr.h"
@@ -36,6 +37,9 @@
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/PlayerConditions.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+
+#include <utility>
+#include <vector>
 
 static void ProcessLootTemplate(LootTemplate const& lootTemplate, Loot& loot, LootStore const& store, bool rate, uint8 groupId);
 static bool HasQuestDropForPlayer(LootTemplate const& lootTemplate, LootTemplateMap const& store, Player const* player, uint8 groupId = 0);
@@ -95,6 +99,7 @@ LootItem::LootItem(LootStoreItem const& li)
     is_blocked = 0;
     is_underthreshold = 0;
     is_counted = 0;
+    tailorCopy = 0;
 
     if (currency)
     {
@@ -135,6 +140,7 @@ LootItem::LootItem(uint32 itemid_, uint8 type_, uint32 count_, uint32 randomSuff
     is_counted = 0;
     currency = type == LOOT_ITEM_TYPE_CURRENCY;
     needs_quest = false;
+    tailorCopy = false;
 
     if (currency)
     {
@@ -365,7 +371,113 @@ bool Loot::FillLoot(uint32 loot_id, LootStore const& store, Player* loot_owner, 
         FillNotNormalLootFor(loot_owner);
     }
 
+    if (&store == &LootTemplates_Creature)
+    {
+        std::vector<Player*> players;
+        if (!personal && pGroup)
+        {
+            for (GroupReference* itr = pGroup->GetFirstMember(); itr != NULL; itr = itr->next())
+                if (Player* pl = itr->getSource())
+                {
+                    players.push_back(pl);
+                }
+        }
+        else
+        {
+            players.push_back(loot_owner);
+        }
+        AddTailorCloth(players);
+    }
+
     return true;
+}
+
+/// Trade goods cloth, as the client's item table names it.
+static bool IsCloth(LootItem const& item)
+{
+    ItemPrototype const* proto = item.type == LOOT_ITEM_TYPE_ITEM ? ObjectMgr::GetItemPrototype(item.itemid) : NULL;
+    return proto && proto->Class == ITEM_CLASS_TRADE_GOODS && proto->SubClass == ITEM_SUBCLASS_CLOTH;
+}
+
+void Loot::AddTailorCloth(std::vector<Player*> const& players)
+{
+    uint32 const rolled = uint32(items.size());             // the copies come after what the creature rolled
+    uint8 copyOf[MAX_NR_LOOT_ITEMS] = {};                   // the slot of a stack's copy, 0 while it has none
+
+    for (Player* player : players)
+    {
+        // only who is near enough for the kill's other group rewards
+        if (m_lootTarget && !player->IsAtGroupRewardDistance(m_lootTarget))
+        {
+            continue;
+        }
+
+        std::vector<uint8> cloth;
+        for (uint8 i = 0; i < rolled; ++i)
+        {
+            if (IsCloth(items[i]) && items[i].AllowedForPlayer(player, m_lootTarget))
+            {
+                cloth.push_back(i);
+            }
+        }
+
+        // the skill as a loot condition reads it: the trained value, without bonuses
+        if (cloth.empty() || !TailoringCloth::Extra(player->GetBaseSkillValue(SKILL_TAILORING), urand(0, 99),
+                                                    uint32(cloth.size())))
+        {
+            continue;
+        }
+
+        for (uint8 stack : cloth)
+        {
+            if (!copyOf[stack])
+            {
+                if (items.size() + m_questItems.size() >= MAX_NR_LOOT_ITEMS)
+                {
+                    continue;                               // the client's window is full
+                }
+                LootItem copy = items[stack];
+                copy.freeforall = true;                     // each winner takes his own, as of a party-wide item
+                copy.tailorCopy = true;
+                copy.conditionId = 0;
+                copyOf[stack] = uint8(items.size());
+                items.push_back(copy);
+            }
+
+            QuestItemList*& mine = m_playerFFAItems[player->GetGUIDLow()];
+            if (!mine)
+            {
+                mine = new QuestItemList();
+            }
+            mine->push_back(QuestItem(copyOf[stack]));
+            ++unlootedCount;
+        }
+    }
+}
+
+bool Loot::LeftForOtherTailorsOnly(uint32 guidLow) const
+{
+    if (gold)
+    {
+        return false;
+    }
+
+    uint32 extras = 0;
+    for (std::pair<uint32 const, QuestItemList*> const& list : m_playerFFAItems)
+    {
+        for (QuestItem const& entry : *list.second)
+        {
+            if (items[entry.index].tailorCopy && !entry.is_looted)
+            {
+                if (list.first == guidLow)
+                {
+                    return false;
+                }
+                ++extras;
+            }
+        }
+    }
+    return extras && extras == unlootedCount;
 }
 
 /**
@@ -439,7 +551,7 @@ QuestItemList* Loot::FillFFALoot(Player* player)
     for (uint8 i = 0; i < items.size(); ++i)
     {
         LootItem& item = items[i];
-        if (!item.is_looted && item.freeforall && item.AllowedForPlayer(player, m_lootTarget))
+        if (!item.is_looted && item.freeforall && !item.tailorCopy && item.AllowedForPlayer(player, m_lootTarget))
         {
             ql->push_back(QuestItem(i));
             ++unlootedCount;
@@ -710,6 +822,7 @@ LootItem* Loot::LootItemInSlot(uint32 lootSlot, Player* player, QuestItem** qite
         }
         else if (item->freeforall)
         {
+            is_looted = item->tailorCopy || is_looted;      // a tailor's extra is there only for who has it listed
             QuestItemMap::const_iterator itr = m_playerFFAItems.find(player->GetGUIDLow());
             if (itr != m_playerFFAItems.end())
             {

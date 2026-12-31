@@ -3620,6 +3620,12 @@ bool Player::isAllowedToLoot(Creature const* creature) const
         return false;
     }
 
+    // a corpse that holds nothing but other tailors' extra cloth is empty to this player
+    if (creature->loot.LeftForOtherTailorsOnly(GetGUIDLow()))
+    {
+        return false;
+    }
+
     if (Player* recipient = creature->GetLootRecipient())
     {
         if (recipient == this)

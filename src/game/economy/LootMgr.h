@@ -80,6 +80,7 @@ struct LootItem
     bool    is_underthreshold : 1;
     bool    is_counted        : 1;
     bool    needs_quest       : 1;                          // quest drop
+    bool    tailorCopy        : 1;                          // a tailor's extra cloth, listed for those who won it
 
     // Constructor, copies most fields from LootStoreItem, generates random count and random suffixes/properties
     // Should be called for non-reference LootStoreItem entries only (mincountOrRef > 0)
@@ -198,6 +199,8 @@ struct Loot
 
         bool empty() const { return items.empty() && gold == 0; }
         bool isLooted() const { return gold == 0 && unlootedCount == 0; }
+        /// Whether all that is left is tailors' extra cloth and none of it is this player's.
+        bool LeftForOtherTailorsOnly(uint32 guidLow) const;
 
         void NotifyItemRemoved(uint8 lootIndex);
         void NotifyQuestItemRemoved(uint8 questIndex);
@@ -220,6 +223,8 @@ struct Loot
 
     private:
         void FillNotNormalLootFor(Player* player);
+        /// Rolls each tailor's extra cloth (TailoringCloth.h) and lists a copy of the cloth for each who won.
+        void AddTailorCloth(std::vector<Player*> const& players);
         QuestItemList* FillCurrencyLoot(Player* player);
         QuestItemList* FillFFALoot(Player* player);
         QuestItemList* FillQuestLoot(Player* player);

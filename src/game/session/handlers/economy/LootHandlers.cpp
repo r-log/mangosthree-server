@@ -489,6 +489,10 @@ void LootHandlers::HandleLootMasterGive(WorldSession& session, WorldPacket& recv
     }
 
     LootItem& item = pLoot->items[slotid];
+    if (item.tailorCopy)                                    // a tailor's extra is nobody's to hand out
+    {
+        return;
+    }
     if (item.currency)
     {
         sLog.outError("LootHandlers::HandleLootMasterGive: player %s tried to give currency via master loot! Hack alert! Slot %u, currency id %u",
