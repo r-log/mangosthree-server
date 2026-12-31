@@ -104,6 +104,11 @@ namespace
 #ifdef _WIN32
         _putenv_s("TZ", value ? value : "");
         _tzset();
+        if (value)
+        {
+            // a zone named by TZ keeps the summer time shift of the system's zone, which is 0 where that has none (UTC)
+            *__dstbias() = -int32(HOUR);
+        }
 #else
         value ? setenv("TZ", value, 1) : unsetenv("TZ");
         tzset();
