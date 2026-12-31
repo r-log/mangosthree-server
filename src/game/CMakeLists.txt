@@ -55,6 +55,9 @@ source_group("Entities\\Player" FILES ${SRC_GRP_ENTITIES_PLAYER})
 file(GLOB SRC_GRP_ENTITIES_PLAYER_ACHIEVEMENTS entities/player/achievements/*.cpp entities/player/achievements/*.h)
 source_group("Entities\\Player\\Achievements" FILES ${SRC_GRP_ENTITIES_PLAYER_ACHIEVEMENTS})
 
+file(GLOB SRC_GRP_ENTITIES_PLAYER_ARCHAEOLOGY entities/player/archaeology/*.cpp entities/player/archaeology/*.h)
+source_group("Entities\\Player\\Archaeology" FILES ${SRC_GRP_ENTITIES_PLAYER_ARCHAEOLOGY})
+
 file(GLOB SRC_GRP_ENTITIES_PLAYER_COMBAT entities/player/combat/*.cpp entities/player/combat/*.h)
 source_group("Entities\\Player\\Combat" FILES ${SRC_GRP_ENTITIES_PLAYER_COMBAT})
 
@@ -171,6 +174,9 @@ source_group("Persistence\\World\\Achievements" FILES ${SRC_GRP_PERSISTENCE_WORL
 file(GLOB SRC_GRP_PERSISTENCE_WORLD_AI persistence/world/ai/*.cpp persistence/world/ai/*.h)
 source_group("Persistence\\World\\AI" FILES ${SRC_GRP_PERSISTENCE_WORLD_AI})
 
+file(GLOB SRC_GRP_PERSISTENCE_WORLD_ARCHAEOLOGY persistence/world/archaeology/*.cpp persistence/world/archaeology/*.h)
+source_group("Persistence\\World\\Archaeology" FILES ${SRC_GRP_PERSISTENCE_WORLD_ARCHAEOLOGY})
+
 file(GLOB SRC_GRP_PERSISTENCE_WORLD_CREATURES persistence/world/creatures/*.cpp persistence/world/creatures/*.h)
 source_group("Persistence\\World\\Creatures" FILES ${SRC_GRP_PERSISTENCE_WORLD_CREATURES})
 
@@ -239,6 +245,7 @@ add_library(persistence STATIC
     ${SRC_GRP_PERSISTENCE_WORLD}
     ${SRC_GRP_PERSISTENCE_WORLD_ACHIEVEMENTS}
     ${SRC_GRP_PERSISTENCE_WORLD_AI}
+    ${SRC_GRP_PERSISTENCE_WORLD_ARCHAEOLOGY}
     ${SRC_GRP_PERSISTENCE_WORLD_CREATURES}
     ${SRC_GRP_PERSISTENCE_WORLD_ECONOMY}
     ${SRC_GRP_PERSISTENCE_WORLD_EVENTS}
@@ -445,6 +452,7 @@ add_library(domain STATIC
     ${SRC_GRP_ENTITIES_OBJECT}
     ${SRC_GRP_ENTITIES_PLAYER}
     ${SRC_GRP_ENTITIES_PLAYER_ACHIEVEMENTS}
+    ${SRC_GRP_ENTITIES_PLAYER_ARCHAEOLOGY}
     ${SRC_GRP_ENTITIES_PLAYER_COMBAT}
     ${SRC_GRP_ENTITIES_PLAYER_INTERACTION}
     ${SRC_GRP_ENTITIES_PLAYER_INVENTORY}

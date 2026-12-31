@@ -15,6 +15,7 @@
 | `social/` | groups, channels, chat, reputation, and the friend and ignore lists |
 | `world/` | movement, zones and areas, area triggers, instances, visibility, rested XP, breath and fatigue timers and environmental damage, and taxi routes |
 | `pets/` | the character's pets, their action bars and the pet cache read at login |
+| `archaeology/` | a character's Archaeology: the dig sites held, the project of each race and the solved artifacts (`ArchaeologyMgr`), and the rules of surveys, choices and solves (`ArchaeologyRules`) |
 | `achievements/` | the character's achievements and criteria progress (`AchievementMgr`), the achievement and criteria tables every character shares (`AchievementGlobalMgr.cpp`) and the criteria requirements (`AchievementCriteriaRequirement.cpp`) |
 
 Includes are the path from `src/game` (`#include "entities/player/Player.h"`); only a header in the includer's own directory is named bare.

@@ -35,6 +35,7 @@
 #include <list>
 #include "Utilities/PackedValues.h"
 #include "DBCStores.h"
+#include "ResearchStores.h"
 #include "Path.h"
 #include "DB2Stores.h"
 #include "Utilities/Singleton.h"
@@ -182,6 +183,10 @@ DBCStorage <OverrideSpellDataEntry> sOverrideSpellDataStore(OverrideSpellDatafmt
 DBCStorage <QuestFactionRewardEntry> sQuestFactionRewardStore(QuestFactionRewardfmt);
 DBCStorage <QuestSortEntry> sQuestSortStore(QuestSortEntryfmt);
 DBCStorage <QuestXPLevel> sQuestXPLevelStore(QuestXPLevelfmt);
+DBCStorage <QuestPOIPointEntry> sQuestPOIPointStore(QuestPOIPointfmt);
+DBCStorage <ResearchBranchEntry> sResearchBranchStore(ResearchBranchfmt);
+DBCStorage <ResearchProjectEntry> sResearchProjectStore(ResearchProjectfmt);
+DBCStorage <ResearchSiteEntry> sResearchSiteStore(ResearchSitefmt);
 
 DBCStorage <PhaseEntry> sPhaseStore(Phasefmt);
 DBCStorage <PowerDisplayEntry> sPowerDisplayStore(PowerDisplayfmt);
@@ -540,7 +545,7 @@ void LoadDBCStores(const std::string& dataPath)
         exit(1);
     }
 
-    const uint32 DBCFilesCount = 132;
+    const uint32 DBCFilesCount = 136;
 
     BarGoLink bar(DBCFilesCount);
 
@@ -729,6 +734,10 @@ void LoadDBCStores(const std::string& dataPath)
     LoadDBC(availableDbcLocales, bar, bad_dbc_files, sQuestFactionRewardStore,  dbcPath, "QuestFactionReward.dbc");
     LoadDBC(availableDbcLocales, bar, bad_dbc_files, sQuestSortStore,           dbcPath, "QuestSort.dbc");
     LoadDBC(availableDbcLocales, bar, bad_dbc_files, sQuestXPLevelStore,        dbcPath, "QuestXP.dbc");
+    LoadDBC(availableDbcLocales, bar, bad_dbc_files, sQuestPOIPointStore,        dbcPath, "QuestPOIPoint.dbc");
+    LoadDBC(availableDbcLocales, bar, bad_dbc_files, sResearchBranchStore,       dbcPath, "ResearchBranch.dbc");
+    LoadDBC(availableDbcLocales, bar, bad_dbc_files, sResearchProjectStore,      dbcPath, "ResearchProject.dbc");
+    LoadDBC(availableDbcLocales, bar, bad_dbc_files, sResearchSiteStore,         dbcPath, "ResearchSite.dbc");
     LoadDBC(availableDbcLocales,bar,bad_dbc_files,sPhaseStore,               dbcPath,"Phase.dbc");
     LoadDBC(availableDbcLocales,bar,bad_dbc_files,sPowerDisplayStore,        dbcPath,"PowerDisplay.dbc");
     LoadDBC(availableDbcLocales, bar, bad_dbc_files, sPvPDifficultyStore,       dbcPath, "PvpDifficulty.dbc");

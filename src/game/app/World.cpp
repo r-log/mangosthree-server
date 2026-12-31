@@ -71,6 +71,7 @@
 #include "data/stores/CharacterCache.h"
 #include "maps/InstanceDataCache.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/ArchaeologyStore.h"
 #include "data/world/DailyQuestRotation.h"
 #include "ai/CreatureEventAIMgr.h"
 #include "social/guilds/GuildMgr.h"
@@ -534,6 +535,9 @@ void World::SetInitialWorldSettings()
 
     sLog.outString("Loading Daily Quest Rotations...");
     sDailyQuestRotation.LoadFromDB();                       // must be after quest load
+
+    sLog.outString("Loading Archaeology Dig Sites...");
+    sArchaeologyStore.LoadFromDB();                         // must be after DBCs
 
     sLog.outString("Checking Quest Disables...");
     DisableMgr::CheckQuestDisables();                       // must be after loading quests

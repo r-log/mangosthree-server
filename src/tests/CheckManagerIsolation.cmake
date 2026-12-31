@@ -107,6 +107,10 @@ set(MANAGER_FILES
     entities/player/social/ReputationMgr.cpp                # decoupling D4k
     entities/player/pvp/HonorMgr.h                          # decoupling D4k
     entities/player/pvp/HonorMgr.cpp                        # decoupling D4k
+    entities/player/archaeology/ArchaeologyRules.h
+    entities/player/archaeology/ArchaeologyRules.cpp
+    entities/player/archaeology/ArchaeologyMgr.h
+    entities/player/archaeology/ArchaeologyMgr.cpp
 )
 
 # The character's own files under entities/player/ (decoupling D4j), and the directory's README.
