@@ -98,6 +98,7 @@ namespace Harness
             uint32 casts = 0;
             uint32 windows = 0;             ///< casts that opened a loot window
             uint32 junk = 0;                ///< windows with junk
+            uint32 single = 0;              ///< windows with exactly one catch
             std::set<uint32> items;         ///< everything seen in a window that was not junk
 
             std::string Seen() const
@@ -175,6 +176,7 @@ namespace Harness
                         continue;
                     }
                     ++haul.windows;
+                    haul.single += go->loot.items.size() == 1 ? 1 : 0;
                     bool junk = false;
                     for (LootItem const& item : go->loot.items)
                     {
@@ -740,7 +742,8 @@ namespace Harness
             uint32 m_pole = 0;
         };
 
-        /// 4710: the list of Mount Hyjal holds no junk of its own: at the zone's 575 none comes up.
+        /// 4710: the list of Mount Hyjal holds no junk of its own: at the zone's 575 none comes up, and every cast
+        /// brings one catch.
         class CleanedList : public FishingScenario
         {
         public:
@@ -751,12 +754,15 @@ namespace Harness
                 Player* p = Angler(HYJAL, 575, 700);
                 if (!p)
                 {
-                    Verdict("clean=INVALID(spawn failed)");
+                    Verdict("clean=INVALID(spawn failed) | one=INVALID(spawn failed)");
                     return;
                 }
                 At(1000, [this, p]()
                 {
-                    Verdict(Junk("clean", Fish(*p, 600), 0, 0));
+                    Haul const haul = Fish(*p, 600);
+                    Verdict(Junk("clean", haul, 0, 0) + " | " +
+                            Judge("one", haul.single == haul.casts, "one catch in " + Num(haul.single) + " of " +
+                                  Num(haul.casts)));
                 });
             }
         };
