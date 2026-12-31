@@ -45,6 +45,7 @@
 #include <sstream>
 #include <map>
 #include "GameEventMgr.h"
+#include "GameEventWindow.h"
 #include "data/hooks/GameConfig.h"
 #include "ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
@@ -65,16 +66,8 @@
  */
 bool GameEventMgr::CheckOneGameEvent(uint16 entry, time_t currenttime) const
 {
-    // Get the event information
-    if (mGameEvent[entry].start < currenttime && currenttime < mGameEvent[entry].end &&
-        ((currenttime - mGameEvent[entry].start) % (mGameEvent[entry].occurence * MINUTE)) < (mGameEvent[entry].length * MINUTE))
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
+    GameEventData const& event = mGameEvent[entry];
+    return GameEventWindow::At(currenttime, event.start, event.end, event.occurence, event.length).running;
 }
 
 /**
@@ -85,40 +78,15 @@ bool GameEventMgr::CheckOneGameEvent(uint16 entry, time_t currenttime) const
  */
 uint32 GameEventMgr::NextCheck(uint16 entry) const
 {
-    time_t currenttime = time(NULL);
+    GameEventData const& event = mGameEvent[entry];
+    time_t const currenttime = time(NULL);
 
     // outdated event: we return max
-    if (currenttime > mGameEvent[entry].end)
+    if (currenttime > event.end)
     {
         return max_ge_check_delay;
     }
-
-    // never started event, we return delay before start
-    if (mGameEvent[entry].start > currenttime)
-    {
-        return uint32(mGameEvent[entry].start - currenttime);
-    }
-
-    uint32 delay;
-    // in event, we return the end of it
-    if ((((currenttime - mGameEvent[entry].start) % (mGameEvent[entry].occurence * 60)) < (mGameEvent[entry].length * 60)))
-        // we return the delay before it ends
-    {
-        delay = (mGameEvent[entry].length * MINUTE) - ((currenttime - mGameEvent[entry].start) % (mGameEvent[entry].occurence * MINUTE));
-    }
-    else                                                    // not in window, we return the delay before next start
-    {
-        delay = (mGameEvent[entry].occurence * MINUTE) - ((currenttime - mGameEvent[entry].start) % (mGameEvent[entry].occurence * MINUTE));
-    }
-    // In case the end is before next check
-    if (mGameEvent[entry].end  < time_t(currenttime + delay))
-    {
-        return uint32(mGameEvent[entry].end - currenttime);
-    }
-    else
-    {
-        return delay;
-    }
+    return uint32(GameEventWindow::At(currenttime, event.start, event.end, event.occurence, event.length).next - currenttime);
 }
 
 /**
@@ -142,7 +110,8 @@ void GameEventMgr::StartWindowNow(uint16 event_id)
  */
 void GameEventMgr::EndWindowNow(uint16 event_id)
 {
-    mGameEvent[event_id].start = time(NULL) - mGameEvent[event_id].length * MINUTE;
+    mGameEvent[event_id].start = GameEventWindow::StartEndingAt(time(NULL), mGameEvent[event_id].occurence,
+                                                               mGameEvent[event_id].length);
     if (mGameEvent[event_id].end <= mGameEvent[event_id].start)
     {
         mGameEvent[event_id].end = mGameEvent[event_id].start + mGameEvent[event_id].length;

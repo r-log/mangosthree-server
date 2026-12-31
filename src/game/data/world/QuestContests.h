@@ -76,10 +76,6 @@ class QuestContests
         /// Forgets the winners of the event's quests and says the event's end yell.
         void OnEventStop(uint16 event);
 
-        /// The start of the event window that holds `now`, of an event that started at `start` and occurs every
-        /// `occurence` minutes.
-        static time_t WindowStart(time_t start, uint32 occurence, time_t now);
-
         /// True when a player on `map` in `zone` hears the yell: its map, and one of its zones when it names any.
         static bool Hears(GameEventYellRow const& yell, uint32 map, uint32 zone);
 

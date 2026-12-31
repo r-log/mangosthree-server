@@ -26,19 +26,6 @@
 #include "support/TestHarness.h"
 #include "data/world/QuestContests.h"
 #include "persistence/world/events/GameEventDataRepository.h"
-#include "Common/TimeConstants.h"
-
-// The window of a weekly event that holds a time: a winner from an earlier one counts for nothing.
-TEST(QuestContests_WindowStart)
-{
-    time_t const start = 1000000;
-    time_t const week = 10080 * MINUTE;
-    CHECK(QuestContests::WindowStart(start, 10080, start) == start);
-    CHECK(QuestContests::WindowStart(start, 10080, start + week - 1) == start);
-    CHECK(QuestContests::WindowStart(start, 10080, start + week) == start + week);
-    CHECK(QuestContests::WindowStart(start, 10080, start + 3 * week + 7200) == start + 3 * week);
-    CHECK(QuestContests::WindowStart(start, 10080, start - 1) == start);
-}
 
 // A yell is heard on its map, in one of its two zones when it names any.
 TEST(QuestContests_Hears)

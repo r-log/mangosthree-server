@@ -25,10 +25,10 @@
 
 #include "QuestContests.h"
 #include "GameEventMgr.h"
+#include "GameEventWindow.h"
 #include "ObjectMgr.h"
 #include "QuestDef.h"
 #include "data/hooks/WorldBroadcast.h"
-#include "Common/TimeConstants.h"
 #include "Log/Log.h"
 #include "persistence/characters/quests/QuestContestRepository.h"
 #include "persistence/world/events/GameEventDataRepository.h"
@@ -102,15 +102,6 @@ uint16 QuestContests::EventOf(uint32 quest)
     return 0;
 }
 
-time_t QuestContests::WindowStart(time_t start, uint32 occurence, time_t now)
-{
-    if (!occurence || now <= start)
-    {
-        return start;
-    }
-    return now - (now - start) % (time_t(occurence) * MINUTE);
-}
-
 bool QuestContests::IsWon(uint32 quest) const
 {
     std::map<uint32, Win>::const_iterator const win = m_wins.find(quest);
@@ -125,7 +116,8 @@ bool QuestContests::IsWon(uint32 quest) const
         return false;
     }
     GameEventData const& data = sGameEventMgr.GetEventMap()[event];
-    return win->second.time >= WindowStart(data.start, data.occurence, time(NULL));
+    // the window the event runs in now, as the event itself counts it
+    return win->second.time >= GameEventWindow::At(time(NULL), data.start, data.end, data.occurence, data.length).start;
 }
 
 bool QuestContests::IsOffered(uint32 quest) const
