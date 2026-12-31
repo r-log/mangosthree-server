@@ -32,6 +32,9 @@
 
 #include <cstdarg>
 
+struct GameEventYellRow;
+struct MangosStringLocale;
+
 /// World-thread work raised inside the map phase, applied after the barrier.
 struct AfterMapPhasePost
 {
@@ -46,7 +49,7 @@ struct AfterMapPhasePost
 
 /**
  * What the code below the world tells every client in it: a system text, a zone under attack, a world
- * defense message, a realm's first achievement and a world state; and the work the map phase leaves
+ * defense message, a realm's first achievement, a game event's yell and a world state; and the work the map phase leaves
  * for the world thread. The world installs itself at construction; the code calls the installed one
  * through sWorldBroadcast. This base, installed when nothing else is, tells nobody and posts nothing.
  */
@@ -69,6 +72,9 @@ class WorldBroadcast
         virtual bool PostAfterMapPhase(AfterMapPhasePost const& post);
         /// Tells every client that the player `name` (`guid`) is the realm's first to earn `achievementId`.
         virtual void RealmFirstAchievement(char const* name, ObjectGuid guid, uint32 achievementId);
+        /// Every player `yell` reaches hears its speaker, a creature that need not be spawned, yell `text` in his
+        /// own locale, naming `named` when it is a player.
+        virtual void EventYelled(GameEventYellRow const& yell, MangosStringLocale const& text, ObjectGuid named);
         /// Tells every client that the world state `field` is now `value`.
         virtual void WorldStateChanged(uint32 field, uint32 value);
 

@@ -87,7 +87,19 @@ struct GameEventMailRow
     uint32 senderEntry = 0;
 };
 
-/// The game event data on the world database: `GameEventMgr`'s loads at startup, each run
+/// One `game_event_yell` row.
+struct GameEventYellRow
+{
+    uint16 event = 0;
+    uint32 moment = 0;
+    uint32 speaker = 0;                                     ///< creature entry
+    int32 text = 0;                                         ///< `mangos_string` entry
+    uint32 map = 0;
+    uint32 zone = 0;                                        ///< 0: the whole map
+    uint32 otherZone = 0;
+};
+
+/// The game event data on the world database: `GameEventMgr`'s and `QuestContests`' loads at startup, each run
 /// synchronously and read into rows.
 namespace GameEventDataRepository
 {
@@ -108,6 +120,9 @@ namespace GameEventDataRepository
 
     /// Selects every quest of a game event (`game_event_quest`).
     std::vector<GameEventQuestRow> QueryEventQuests();
+
+    /// Selects every yell of a game event (`game_event_yell`).
+    std::vector<GameEventYellRow> QueryEventYells();
 
     /// Selects every mail of a game event (`game_event_mail`).
     std::vector<GameEventMailRow> QueryEventMails();

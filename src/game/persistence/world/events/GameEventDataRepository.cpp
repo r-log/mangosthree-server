@@ -125,6 +125,24 @@ namespace GameEventDataRepository
         return ReadRows<GameEventQuestRow>(result, ReadGameEventQuest);
     }
 
+    std::vector<GameEventYellRow> QueryEventYells()
+    {
+        QueryResult* result = WorldDatabase.Query("SELECT `event`, `moment`, `speaker`, `text`, `map`, `zone`, `other_zone` "
+                                                  "FROM `game_event_yell`");
+        return ReadRows<GameEventYellRow>(result, [](Field* fields)
+        {
+            GameEventYellRow row;
+            row.event = fields[0].GetUInt16();
+            row.moment = fields[1].GetUInt32();
+            row.speaker = fields[2].GetUInt32();
+            row.text = fields[3].GetInt32();
+            row.map = fields[4].GetUInt32();
+            row.zone = fields[5].GetUInt32();
+            row.otherZone = fields[6].GetUInt32();
+            return row;
+        });
+    }
+
     static GameEventMailRow ReadGameEventMail(Field* fields)
     {
         GameEventMailRow row;

@@ -72,6 +72,10 @@ void WorldBroadcast::RealmFirstAchievement(char const* /*name*/, ObjectGuid /*gu
 {
 }
 
+void WorldBroadcast::EventYelled(GameEventYellRow const& /*yell*/, MangosStringLocale const& /*text*/, ObjectGuid /*named*/)
+{
+}
+
 void WorldBroadcast::WorldStateChanged(uint32 /*field*/, uint32 /*value*/)
 {
 }

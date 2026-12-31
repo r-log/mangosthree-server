@@ -193,6 +193,7 @@ class World : public WorldBroadcast, public ServerControl
         bool PostAfterMapPhase(AfterMapPhasePost const& post) override;
         void RealmFirstAchievement(char const* name, ObjectGuid guid, uint32 achievementId) override;
         void WorldStateChanged(uint32 field, uint32 value) override;
+        void EventYelled(GameEventYellRow const& yell, MangosStringLocale const& text, ObjectGuid named) override;
 
         /// Are we in the middle of a shutdown?
         bool IsShuttingDown() const override { return m_ShutdownTimer > 0; }

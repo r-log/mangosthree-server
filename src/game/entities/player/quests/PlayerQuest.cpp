@@ -52,6 +52,7 @@
 #include "maps/grid/GridNotifiers.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/DailyQuestRotation.h"
+#include "data/world/QuestContests.h"
 #include "social/groups/Group.h"
 #include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
@@ -364,7 +365,8 @@ bool Player::CanSeeStartQuest(Quest const* pQuest) const
         SatisfyQuestExclusiveGroup(pQuest, false) && SatisfyQuestReputation(pQuest, false) &&
         SatisfyQuestPreviousQuest(pQuest, false) && SatisfyQuestNextChain(pQuest, false) &&
             SatisfyQuestPrevChain(pQuest, false) && SatisfyQuestDay(pQuest, false) &&
-        sDailyQuestRotation.IsOffered(pQuest->GetQuestId()) && pQuest->IsActive())
+        sDailyQuestRotation.IsOffered(pQuest->GetQuestId()) && sQuestContests.IsOffered(pQuest->GetQuestId()) &&
+        pQuest->IsActive())
     {
         int32 highLevelDiff = sGameConfig.getConfig(CONFIG_INT32_QUEST_HIGH_LEVEL_HIDE_DIFF);
         if (highLevelDiff < 0)
@@ -388,6 +390,16 @@ bool Player::CanTakeQuest(Quest const* pQuest, bool msg) const
 {
     // a daily that takes turns is started only on its day
     if (!sDailyQuestRotation.IsOffered(pQuest->GetQuestId()))
+    {
+        if (msg)
+        {
+            SendCanTakeQuestResponse(INVALIDREASON_DONT_HAVE_REQ);
+        }
+        return false;
+    }
+
+    // a contest quest is closed once won, and its consolation open only then
+    if (!sQuestContests.IsOffered(pQuest->GetQuestId()))
     {
         if (msg)
         {
@@ -621,6 +633,12 @@ bool Player::CanRewardQuest(Quest const* pQuest, bool msg) const
 
     // rewarded and not repeatable quest (only cheating case, then ignore without message)
     if (GetQuestRewardStatus(pQuest->GetQuestId()))
+    {
+        return false;
+    }
+
+    // another has won the contest, or nobody has yet and this is the consolation
+    if (!sQuestContests.IsOffered(pQuest->GetQuestId()))
     {
         return false;
     }
@@ -911,6 +929,12 @@ void Player::CompleteQuest(uint32 quest_id, QuestStatus status)
 void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver, bool announce, bool offerNextQuest)
 {
     uint32 quest_id = pQuest->GetQuestId();
+
+    // a contest quest is won once: of two hand-ins at the same moment the second keeps its items
+    if (!sQuestContests.Claim(quest_id, GetObjectGuid()))
+    {
+        return;
+    }
 
     for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
     {

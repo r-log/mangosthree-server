@@ -33,6 +33,7 @@
 #include "Opcodes.h"
 #include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/QuestContests.h"
 #include "entities/creature/Creature.h"
 #include "entities/gameobject/GameObject.h"
 #include "entities/player/achievements/AchievementMgr.h"
@@ -325,6 +326,12 @@ void QuestHandlers::HandleQuestgiverChooseReward(WorldSession& session, WorldPac
                 session.GetPlayer()->PrepareQuestMenu(guid);
                 session.GetPlayer()->SendPreparedQuest(guid);
             }
+        }
+        else if (!sQuestContests.IsOffered(quest))
+        {
+            // another has won while the reward window stood open: the giver's quests, the consolation among them
+            session.GetPlayer()->PrepareQuestMenu(guid);
+            session.GetPlayer()->SendPreparedQuest(guid);
         }
         else
         {

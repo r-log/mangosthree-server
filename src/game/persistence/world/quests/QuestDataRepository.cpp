@@ -319,6 +319,18 @@ namespace QuestDataRepository
         return ReadRows<QuestRelationRow>(result, ReadQuestRelation);
     }
 
+    std::vector<QuestContestRow> QueryContests()
+    {
+        QueryResult* result = WorldDatabase.Query("SELECT `quest`, `consolation_quest` FROM `quest_contest`");
+        return ReadRows<QuestContestRow>(result, [](Field* fields)
+        {
+            QuestContestRow row;
+            row.quest = fields[0].GetUInt32();
+            row.consolation = fields[1].GetUInt32();
+            return row;
+        });
+    }
+
     static QuestDailyRotationRow ReadDailyRotation(Field* fields)
     {
         QuestDailyRotationRow row;

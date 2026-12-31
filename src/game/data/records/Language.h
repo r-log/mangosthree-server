@@ -988,7 +988,8 @@ Faction Template: %u. */
     LANG_VENDOR_WRONG_ITEM_TYPE                               = 1720,
     LANG_VENDOR_WRONG_CURRENCY_MAXCOUNT                       = 1721,
 
-    // FREE IDS                           1801-9999
+    // 1860-1869: yells of game events (`game_event_yell`)
+    // FREE IDS                           1801-1859, 1870-9999
 
     // Use for not-in-official-sources patches
     //                                    10000-10999

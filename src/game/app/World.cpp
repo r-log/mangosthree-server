@@ -73,6 +73,9 @@
 #include "data/world/ObjectMgr.h"
 #include "data/world/ArchaeologyStore.h"
 #include "data/world/DailyQuestRotation.h"
+#include "data/stores/MangosStringStore.h"
+#include "data/world/QuestContests.h"
+#include "persistence/world/events/GameEventDataRepository.h"
 #include "ai/CreatureEventAIMgr.h"
 #include "social/guilds/GuildMgr.h"
 #include "spells/data/SpellMgr.h"
@@ -546,6 +549,9 @@ void World::SetInitialWorldSettings()
     sGameEventMgr.LoadFromDB();
     sLog.outString(">>> Game Event Data loaded");
     sLog.outString();
+
+    sLog.outString("Loading Quest Contests...");
+    sQuestContests.LoadFromDB();                            // must be after sGameEventMgr.LoadFromDB and the texts
 
     // Load Conditions
     sLog.outString("Loading Conditions...");
@@ -1328,6 +1334,39 @@ void World::DefenseMessage(uint32 zoneId, int32 textId)
             }
         }
     }
+}
+
+void World::EventYelled(GameEventYellRow const& yell, MangosStringLocale const& text, ObjectGuid named)
+{
+    CreatureInfo const* info = ObjectMgr::GetCreatureTemplate(yell.speaker);
+    if (!info)
+    {
+        return;
+    }
+
+    Player const* namedPlayer = named ? sPlayerRegistry.Find(named) : NULL;
+    char const* namedName = namedPlayer ? namedPlayer->GetName() : "";
+    ObjectGuid const speaker(HIGHGUID_UNIT, yell.speaker, uint32(1));
+
+    // called from map threads too: the registry is the list that may be walked there
+    sPlayerRegistry.ForEach([&](Player* listener)
+    {
+        if (!QuestContests::Hears(yell, listener->GetMapId(), listener->GetCachedZoneId()))
+        {
+            return;
+        }
+
+        int32 const locale = listener->GetSession()->GetSessionDbLocaleIndex();
+        char const* name = info->Name;
+        sObjectMgr.GetCreatureLocaleStrings(yell.speaker, locale, &name);
+        std::string const& content = int32(text.Content.size()) > locale + 1 && !text.Content[locale + 1].empty()
+                                     ? text.Content[locale + 1] : text.Content[0];
+
+        WorldPacket data;
+        BuildMessageChatPacket(data, CHAT_MSG_MONSTER_YELL, content.c_str(), LANG_UNIVERSAL, CHAT_TAG_NONE, speaker,
+                               name, named, namedName);
+        listener->GetSession()->SendPacket(&data);
+    });
 }
 
 bool AfterMapPhaseQueue::Post(AfterMapPhasePost const& post)

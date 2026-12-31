@@ -47,6 +47,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/PoolManager.h"
+#include "data/world/QuestContests.h"
 #include "maps/PoolSpawner.h"
 #include "data/hooks/GameConfig.h"
 #include "data/hooks/WorldBroadcast.h"
@@ -178,6 +179,8 @@ void GameEventScheduler::UnApplyEvent(uint16 event_id)
     UpdateCreatureData(event_id, false);
     // Remove quests that are events only to non event npc
     UpdateEventQuests(event_id, false);
+    // the event's contests open again for its next window
+    sQuestContests.OnEventStop(event_id);
     UpdateWorldStates(event_id, false);
     SendEventMails(event_nid);
     // the ended holiday's containers leave the players who are on
@@ -211,6 +214,7 @@ void GameEventScheduler::ApplyNewEvent(uint16 event_id, bool resume)
     // Add quests that are events only to non event npc
     UpdateEventQuests(event_id, true);
     UpdateWorldStates(event_id, true);
+    sQuestContests.OnEventStart(event_id, resume);
 
     // Not send mails at game event startup, if game event just resume after server shutdown (has been active at server before shutdown)
     if (!resume)

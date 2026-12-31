@@ -40,6 +40,13 @@ struct QuestRelationRow
     uint32 quest = 0;
 };
 
+/// One `quest_contest` row.
+struct QuestContestRow
+{
+    uint32 quest = 0;
+    uint32 consolation = 0;
+};
+
 /// One `quest_daily_rotation` row.
 struct QuestDailyRotationRow
 {
@@ -216,7 +223,8 @@ struct QuestTemplateRow
 };
 
 /// The quest data on the world database: `ObjectMgr`'s quest, quest relation and quest point of interest loads, at
-/// startup and on a reload, and `DailyQuestRotation`'s at startup, each run synchronously and read into rows.
+/// startup and on a reload, and `DailyQuestRotation`'s and `QuestContests`' at startup, each run synchronously and
+/// read into rows.
 namespace QuestDataRepository
 {
     /// Selects every quest (`quest_template`).
@@ -230,6 +238,9 @@ namespace QuestDataRepository
 
     /// Selects every quest relation of one actor, whatever its role.
     std::vector<QuestRelationRow> QueryActorQuestRelations(int actor);
+
+    /// Selects every quest contest (`quest_contest`).
+    std::vector<QuestContestRow> QueryContests();
 
     /// Selects every daily quest that takes turns (`quest_daily_rotation`).
     std::vector<QuestDailyRotationRow> QueryDailyRotations();
