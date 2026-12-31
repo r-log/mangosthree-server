@@ -32,6 +32,7 @@
 
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
+#include "app/GameEventScheduler.h"
 #include "data/stores/FishingRules.h"
 #include "data/world/GameEventMgr.h"
 #include "data/world/LootStore.h"
@@ -43,6 +44,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitCasting.h"
 #include "maps/GatheringActivity.h"
 #include "maps/Map.h"
 #include "maps/MapPersistentStateMgr.h"
@@ -96,6 +98,7 @@ namespace Harness
         struct Haul
         {
             uint32 casts = 0;
+            uint32 floats = 0;              ///< casts that put a bobber on the water
             uint32 windows = 0;             ///< casts that opened a loot window
             uint32 junk = 0;                ///< windows with junk
             uint32 single = 0;              ///< windows with exactly one catch
@@ -103,7 +106,8 @@ namespace Harness
 
             std::string Seen() const
             {
-                std::string out = Num(windows) + " of " + Num(casts) + " windows, " + Num(junk) + " junk, items";
+                std::string out = Num(floats) + " bobbers and " + Num(windows) + " windows of " + Num(casts) +
+                                  " casts, " + Num(junk) + " junk, items";
                 for (uint32 item : items)
                 {
                     out += " " + Num(item);
@@ -162,6 +166,9 @@ namespace Harness
                 {
                     p.SetSkill(SKILL_FISHING, skill, max);          // a catch may have raised it
                     ++haul.casts;
+                    // the cast before is over but still in its slot until the next tick, and a quarter second must pass
+                    p.Casting().InterruptNonMeleeSpells(false);
+                    p.Casting().RemoveSpellCooldown(kFishing);
                     p.CastSpell(&p, kFishing, true);
                     ObjectGuid const bobber = p.GetChannelObjectGuid();
                     GameObject* go = bobber ? GetMap()->GetGameObject(bobber) : NULL;
@@ -169,6 +176,7 @@ namespace Harness
                     {
                         continue;
                     }
+                    ++haul.floats;
                     go->SetLootState(GO_READY);
                     go->Use(&p);
                     if (p.GetLootGuid() != bobber)
@@ -176,10 +184,15 @@ namespace Harness
                         continue;
                     }
                     ++haul.windows;
-                    haul.single += go->loot.items.size() == 1 ? 1 : 0;
+                    uint32 catches = 0;
                     bool junk = false;
                     for (LootItem const& item : go->loot.items)
                     {
+                        if (!item.AllowedForPlayer(&p, go))
+                        {
+                            continue;                               // the other season's fish
+                        }
+                        ++catches;
                         if (kJunk.count(item.itemid))
                         {
                             junk = true;
@@ -189,6 +202,7 @@ namespace Harness
                             haul.items.insert(item.itemid);
                         }
                     }
+                    haul.single += catches == 1 ? 1 : 0;
                     haul.junk += junk ? 1 : 0;
                     p.GetSession()->DoLootRelease(bobber);
                 }
@@ -400,7 +414,8 @@ namespace Harness
             }
         };
 
-        /// 4705: Raw Summer Bass of the Badlands comes up in summer only.
+        /// 4705: of a coast's season fish the Summer Bass comes up in summer alone and the Winter Squid in winter alone:
+        /// both seasons are tried, whichever the day of the run is in.
         class SummerFish : public FishingScenario
         {
         public:
@@ -416,20 +431,56 @@ namespace Harness
                 }
                 At(1000, [this, p]()
                 {
-                    uint32 bass = 0;
-                    for (uint32 i = 0; i < 2000; ++i)
+                    bool const wasWinter = sGameEventMgr.IsActiveEvent(kWinter);
+                    bool const wasSummer = sGameEventMgr.IsActiveEvent(kSummer);
+                    Season(kWinter, kSummer);
+                    std::string const winter = Catches(*p, "winter", kSquid, kBass);
+                    Season(kSummer, kWinter);
+                    std::string const summer = Catches(*p, "summer", kBass, kSquid);
+                    Set(kWinter, wasWinter);
+                    Set(kSummer, wasSummer);
+                    Verdict(winter + " | " + summer);
+                });
+            }
+
+        private:
+            static uint16 const kWinter = 64;
+            static uint16 const kSummer = 65;
+            static uint32 const kSquid = 13755;
+            static uint32 const kBass = 13756;
+            static uint32 const kEvening = 4;           ///< what a coast gives from 18:00 to midnight
+
+            static void Set(uint16 event, bool on)
+            {
+                if (sGameEventMgr.IsActiveEvent(event) != on)
+                {
+                    on ? sGameEventScheduler.StartEvent(event) : sGameEventScheduler.StopEvent(event);
+                }
+            }
+
+            static void Season(uint16 on, uint16 off)
+            {
+                Set(off, false);
+                Set(on, true);
+            }
+
+            static std::string Catches(Player& p, char const* name, uint32 wanted, uint32 other)
+            {
+                uint32 right = 0, wrong = 0;
+                for (uint32 i = 0; i < 2000; ++i)
+                {
+                    Loot loot(&p);
+                    loot.FillLoot(kEvening, LootTemplates_Reference, &p, true, true);
+                    for (LootItem const& item : loot.items)
                     {
-                        Loot loot(p);
-                        loot.FillLoot(3, LootTemplates_Fishing, p, true, true);
-                        for (LootItem const& item : loot.items)
+                        if (item.AllowedForPlayer(&p, &p))
                         {
-                            bass += item.itemid == 13756 && item.AllowedForPlayer(p, p) ? 1 : 0;
+                            right += item.itemid == wanted ? 1 : 0;
+                            wrong += item.itemid == other ? 1 : 0;
                         }
                     }
-                    bool const summer = sGameEventMgr.IsActiveEvent(65);
-                    Verdict(Judge("season", summer == (bass != 0),
-                                  Num(bass) + " bass, summer " + Num(summer ? 1 : 0)));
-                });
+                }
+                return Judge(name, right && !wrong, Num(right) + " of the season, " + Num(wrong) + " of the other");
             }
         };
 
@@ -552,7 +603,12 @@ namespace Harness
                 for (PoolObject const& child : sPoolMgr.GetPoolPools(mother).GetEqualChanced())
                 {
                     uint16 const pool = uint16(child.guid);
-                    for (PoolObject const& member : sPoolMgr.GetPoolGameObjects(pool).GetEqualChanced())
+                    auto const& members = sPoolMgr.GetPoolGameObjects(pool).GetEqualChanced();
+                    if (members.empty())
+                    {
+                        return std::vector<uint16>();               // pools of pools, or of creatures
+                    }
+                    for (PoolObject const& member : members)
                     {
                         GameObjectData const* data = sObjectMgr.GetGOData(member.guid);
                         GameObjectInfo const* info = data ? ObjectMgr::GetGameObjectInfo(data->id) : NULL;
@@ -743,7 +799,8 @@ namespace Harness
         };
 
         /// 4710: the list of Mount Hyjal holds no junk of its own: at the zone's 575 none comes up, and every cast
-        /// brings one catch.
+        /// brings one catch. So does every roll of an old list that gave items beside the fish (the Swamp of Sorrows,
+        /// Duskwood, Stormwind) and of one that could give nothing (the Ruby Sanctum).
         class CleanedList : public FishingScenario
         {
         public:
@@ -754,7 +811,7 @@ namespace Harness
                 Player* p = Angler(HYJAL, 575, 700);
                 if (!p)
                 {
-                    Verdict("clean=INVALID(spawn failed) | one=INVALID(spawn failed)");
+                    Verdict("clean=INVALID(spawn failed) | one=INVALID(spawn failed) | lists=INVALID(spawn failed)");
                     return;
                 }
                 At(1000, [this, p]()
@@ -762,8 +819,33 @@ namespace Harness
                     Haul const haul = Fish(*p, 600);
                     Verdict(Junk("clean", haul, 0, 0) + " | " +
                             Judge("one", haul.single == haul.casts, "one catch in " + Num(haul.single) + " of " +
-                                  Num(haul.casts)));
+                                  Num(haul.casts)) + " | " + Lists(*p));
                 });
+            }
+
+        private:
+            static std::string Lists(Player& p)
+            {
+                bool all = true;
+                std::string seen;
+                for (uint32 list : { 8, 10, 1519, 4987 })
+                {
+                    uint32 single = 0;
+                    for (uint32 i = 0; i < 1000; ++i)
+                    {
+                        Loot loot(&p);
+                        loot.FillLoot(list, LootTemplates_Fishing, &p, true, true);
+                        uint32 catches = 0;
+                        for (LootItem const& item : loot.items)
+                        {
+                            catches += item.AllowedForPlayer(&p, &p) ? 1 : 0;
+                        }
+                        single += catches == 1 ? 1 : 0;
+                    }
+                    all = all && single == 1000;
+                    seen += (seen.empty() ? "" : ", ") + Num(list) + ": " + Num(single);
+                }
+                return Judge("lists", all, "one catch of 1000 in " + seen);
             }
         };
 
